@@ -382,7 +382,11 @@ export function useUniformOrder() {
       setPendingStudentTarget(null);
     },
     selectedGender,
-    setSelectedGender,
+    setSelectedGender: (g: "male" | "female" | "") => {
+      setSelectedGender(g);
+      setPackageQty({});
+      setSatuanQty({});
+    },
   };
 }
 
