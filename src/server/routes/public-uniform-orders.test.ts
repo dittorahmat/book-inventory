@@ -321,6 +321,30 @@ describe("Portal seragam publik", () => {
     expect(created.paidAmount).toBe(0);
     expect(created.paymentStatus).toBe("unpaid");
   });
+
+  it("wajib pilih gender (Ikhwan/Akhwat) bila student.gender null dan menyimpannya ke profil (#585)", async () => {
+    const stamp = `g${Date.now()}`;
+    const { schoolId, studentId } = await seedSchoolStudent(stamp);
+    await db.update(students).set({ gender: null }).where(eq(students.id, studentId));
+    await seedPriorOrder(schoolId, studentId, stamp);
+    const now = new Date().toISOString();
+    const vid = `uv-uo-gen-${stamp}`;
+    await db.insert(uniformVariants).values({
+      id: vid, code: `UV-GEN-${stamp}`, name: "Kain Gender", kind: "kain_harian",
+      gender: "female", jenjang: "sd", academicYear: "2026/2027", price: 50000, createdAt: now, updatedAt: now,
+    });
+    await db.insert(uniformStock).values({ id: `ust-uo-gen-${stamp}`, variantId: vid, size: "—", quantity: 5, updatedAt: now });
+
+    const okRes = await postPublic("/orders", {
+      studentId, academicYear: "2026/2027",
+      homeAddress: "Jl. Gender No. 1, RT 01 RW 01, Bogor, Jawa Barat 16111",
+      items: [{ variantId: vid, quantity: 1 }],
+      gender: "female",
+    });
+    expect(okRes.status).toBe(201);
+    const [updatedStudent] = await db.select().from(students).where(eq(students.id, studentId));
+    expect(updatedStudent.gender).toBe("female");
+  });
 });
 
 describe("Portal retur seragam mandiri", () => {

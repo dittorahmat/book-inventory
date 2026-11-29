@@ -1,7 +1,7 @@
 import { sqliteTable, text, integer, index, unique } from "drizzle-orm/sqlite-core";
 
 export const LEGACY_CURRICULUM_TYPES = ["international", "national"] as const;
-export const NEW_CURRICULUM_TYPES = ["TK", "INTER", "AE", "ME", "DI", "MQ"] as const;
+export const NEW_CURRICULUM_TYPES = ["TK", "K-1", "K-2", "PG", "INTER", "AE", "ME", "DI", "MQ"] as const;
 export const CURRICULUM_TYPES = [...NEW_CURRICULUM_TYPES, ...LEGACY_CURRICULUM_TYPES] as const;
 export type CurriculumType = (typeof CURRICULUM_TYPES)[number];
 

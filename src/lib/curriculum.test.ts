@@ -30,9 +30,12 @@ describe("curriculum helpers", () => {
   });
 
   it("provides canonical curriculum options", () => {
-    expect(CANONICAL_CURRICULUM_OPTIONS.length).toBe(6);
+    expect(CANONICAL_CURRICULUM_OPTIONS.length).toBe(9);
     expect(CANONICAL_CURRICULUM_OPTIONS.map((o) => o.value)).toEqual([
       "TK",
+      "K-1",
+      "K-2",
+      "PG",
       "INTER",
       "AE",
       "ME",
@@ -43,7 +46,7 @@ describe("curriculum helpers", () => {
 
   it("filters available curricula strictly by grade level", () => {
     const tkCurricula = getAvailableCurriculaForGrade("TK").map((c) => c.value);
-    expect(tkCurricula).toEqual(["TK"]);
+    expect(tkCurricula).toEqual(["TK", "K-1", "K-2", "PG"]);
 
     const sdCurricula = getAvailableCurriculaForGrade("3").map((c) => c.value);
     expect(sdCurricula).toEqual(["INTER", "MQ"]);
