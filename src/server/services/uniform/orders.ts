@@ -79,6 +79,13 @@ export async function submitUniformOrder(
 
   const [student] = await database.select().from(students).where(eq(students.id, payload.studentId));
   if (!student) return { ok: false, status: 404, message: "Murid tidak ditemukan." };
+  const resolvedGender = student.gender ?? payload.gender ?? null;
+  if (!resolvedGender) {
+    return invalid("Jenis kelamin murid (Ikhwan/Akhwat) wajib dipilih untuk pesanan seragam.");
+  }
+  if (!student.gender && payload.gender) {
+    await database.update(students).set({ gender: payload.gender, updatedAt: now }).where(eq(students.id, student.id));
+  }
   const eligibility = evaluateStudentEligibility(student);
   if (!eligibility.ok) {
     return { ok: false, status: eligibilityStatus(eligibility.reason), message: eligibility.message };

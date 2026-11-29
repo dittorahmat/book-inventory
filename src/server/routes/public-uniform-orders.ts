@@ -58,6 +58,7 @@ const submitUniformOrderSchema = z
     transferDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal transfer YYYY-MM-DD").optional(),
     transferAmount: z.number().int().min(1).optional(),
     replacePendingOrderId: idSchema.optional(),
+    gender: z.enum(["male", "female"]).optional(),
   })
   .refine(
     (v) => {

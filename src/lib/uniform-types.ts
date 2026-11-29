@@ -70,4 +70,5 @@ export interface SubmitUniformOrderPayload {
   transferDate?: string;
   transferAmount?: number;
   replacePendingOrderId?: string;
+  gender?: "male" | "female";
 }

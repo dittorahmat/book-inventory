@@ -59,6 +59,7 @@ export function useUniformOrder() {
   const [pendingUniformOrder, setPendingUniformOrder] = useState<PendingOrderSummary | null>(null);
   const [pendingStudentTarget, setPendingStudentTarget] = useState<UniformStudent | null>(null);
   const [replacePendingOrderId, setReplacePendingOrderId] = useState<string | null>(null);
+  const [selectedGender, setSelectedGender] = useState<"male" | "female" | "">("");
 
   const search = useStudentSearch<UniformStudent>({
     schools,
@@ -320,6 +321,7 @@ export function useUniformOrder() {
         items,
         sizeOverrides: Object.keys(overrides).length > 0 ? overrides : undefined,
         notes: notes.trim() || undefined,
+        ...(selectedGender ? { gender: selectedGender } : {}),
         ...(replacePendingOrderId ? { replacePendingOrderId } : {}),
         ...(orderType === "scholarship"
           ? { orderType, scholarshipProofBase64: scholarshipProof }
@@ -379,6 +381,8 @@ export function useUniformOrder() {
       setPendingUniformOrder(null);
       setPendingStudentTarget(null);
     },
+    selectedGender,
+    setSelectedGender,
   };
 }
 
