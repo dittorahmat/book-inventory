@@ -13,6 +13,9 @@ export const SEMESTER_OPTIONS: Array<{ value: string; label: string }> = [
 
 export const CANONICAL_CURRICULUM_OPTIONS: Array<{ value: CurriculumType; label: string }> = [
   { value: "TK", label: "TK / Preschool" },
+  { value: "K-1", label: "TK A (K-1)" },
+  { value: "K-2", label: "TK B (K-2)" },
+  { value: "PG", label: "Playgroup (PG)" },
   { value: "INTER", label: "SD Internasional" },
   { value: "AE", label: "Al-Wildan English (AE)" },
   { value: "ME", label: "Middle East (ME)" },
@@ -29,7 +32,7 @@ export const CANONICAL_CURRICULUM_OPTIONS: Array<{ value: CurriculumType; label:
 export function getAvailableCurriculaForGrade(gradeLevel: string): Array<{ value: CurriculumType; label: string }> {
   const norm = gradeLevel.trim().toUpperCase();
   if (norm.startsWith("TK") || norm === "0") {
-    return CANONICAL_CURRICULUM_OPTIONS.filter((c) => c.value === "TK");
+    return CANONICAL_CURRICULUM_OPTIONS.filter((c) => ["TK", "K-1", "K-2", "PG"].includes(c.value));
   }
   const gradeNum = parseInt(norm, 10);
   if (!Number.isNaN(gradeNum)) {

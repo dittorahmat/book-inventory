@@ -7,6 +7,7 @@ import { UniformSizeGuideModal } from "./UniformSizeGuideModal";
 import { formatUniformSizeLabel, getOfficialSportSizesForJenjang, normalizeUniformJenjang } from "../../lib/uniform-size-chart";
 import { formatKhimarSdSizeLabel, isKhimarSdVariant } from "../../lib/khimar-sd";
 import { isVariantSizeLowStock } from "../../lib/low-stock-threshold";
+import { UniformGenderPrompt } from "./UniformGenderPrompt";
 import type { UniformOrder } from "./useUniformOrder";
 
 const stepper = (qty: number, onChange: (delta: number) => void, disabled = false) => (
@@ -45,6 +46,7 @@ export function UniformItemStep({ order }: { order: UniformOrder }) {
 
   const handleLanjut = () => {
     setAttempted(true);
+    if (order.student && !order.student.gender && !order.selectedGender) return;
     if (order.itemCount === 0) return;
     if (order.hasMissingOlahragaSize) {
       if (order.missingOlahragaVariants.length > 0) {
@@ -63,6 +65,13 @@ export function UniformItemStep({ order }: { order: UniformOrder }) {
 
   return (
     <div className="space-y-6">
+      {order.student && !order.student.gender && (
+        <UniformGenderPrompt
+          selectedGender={order.selectedGender}
+          onSelect={order.setSelectedGender}
+          showError={attempted}
+        />
+      )}
       {order.satuanOpen && (
         <div className="inline-flex rounded-xl border border-[#CED0D4] overflow-hidden bg-white">
           <button

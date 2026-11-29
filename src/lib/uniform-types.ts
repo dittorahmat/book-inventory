@@ -55,6 +55,8 @@ export interface SubmitUniformOrderItem {
   quantity?: number;
 }
 
+export type Gender = "male" | "female";
+
 export interface SubmitUniformOrderPayload {
   studentId: string;
   academicYear: string;
@@ -70,5 +72,5 @@ export interface SubmitUniformOrderPayload {
   transferDate?: string;
   transferAmount?: number;
   replacePendingOrderId?: string;
-  gender?: "male" | "female";
+  gender?: Gender;
 }
