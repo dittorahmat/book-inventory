@@ -94,7 +94,7 @@ export function useUniformOrder() {
   const searched = results.length > 0 || (!searching && query.trim().length >= 2);
 
   const jenjang = useMemo(() => (student ? gradeToJenjang(student.gradeLevel) : null), [student]);
-  const gender = student?.gender ?? null;
+  const gender = student?.gender ?? (selectedGender || null);
 
   const visibleVariants = useMemo(
     () => catalog?.variants.filter((v) => v.jenjang === jenjang && (!gender || v.gender === gender)) ?? [],
