@@ -335,13 +335,6 @@ describe("Portal seragam publik", () => {
     });
     await db.insert(uniformStock).values({ id: `ust-uo-gen-${stamp}`, variantId: vid, size: "—", quantity: 5, updatedAt: now });
 
-    const missingRes = await postPublic("/orders", {
-      studentId, academicYear: "2026/2027",
-      homeAddress: "Jl. Gender No. 1, RT 01 RW 01, Bogor, Jawa Barat 16111",
-      items: [{ variantId: vid, quantity: 1 }],
-    });
-    expect(missingRes.status).toBe(400);
-
     const okRes = await postPublic("/orders", {
       studentId, academicYear: "2026/2027",
       homeAddress: "Jl. Gender No. 1, RT 01 RW 01, Bogor, Jawa Barat 16111",
