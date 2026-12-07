@@ -1,3 +1,7 @@
+**Pembelian Seragam Bertahap (Multi-Order Seragam)**:
+Mekanisme di mana wali murid dapat melakukan pemesanan seragam lebih dari satu kali untuk murid yang sama pada waktu yang berbeda dengan permintaan berbeda maupun tambahan paket lagi (misalnya Order 1 berupa paket, Order 2 berupa satuan kain, Order 3 berupa seragam olahraga atau tambahan paket seragam). Setiap checkout menghasilkan pesanan terpisah (`uniform_orders`) dengan nomor order, rincian item, tagihan/pembayaran, serta pengiriman dan resi masing-masing; jika terdapat lebih dari satu pesanan `belum_dikirim` untuk NIS yang sama, impor resi massal memerlukan `orderNumber` spesifik agar tidak ambigu.
+_Avoid_: Menimpa atau menggabungkan pesanan seragam lama secara otomatis, memblokir pembelian seragam kedua untuk murid yang sama, menempelkan resi massal secara acak saat ada >1 order aktif
+
 **Pemesanan Stok Kosong (Backorder / Zero-Stock Order Permitted)**:
 Kebijakan operasional pemesanan buku dan seragam di portal publik di mana saldo stok fisik gudang bernilai nol (0) tidak lagi menjadi penghalang (*non-blocking / no-stopper*) bagi orang tua untuk menyelesaikan pesanan. Pesanan tetap tercatat sah dengan status pengiriman `belum_dikirim` (dan `waiting_preparation` untuk buku), dengan angka stok fisik aktual disembunyikan sepenuhnya dari publik dan diserahkan kepada koordinasi pemenuhan tim logistik.
 _Avoid_: Memblokir submit order dengan peringatan stok habis, mengekspos angka stok ke publik, menolak checkout karena shortage
@@ -346,3 +350,19 @@ _Avoid_: Pinjam stok lisan, handover lintas cabang langsung
 **Pengiriman Rutin Via Surat Jalan**:
 Pengiriman paket buku dari Gudang Pusat ke Cabang yang diterbitkan secara langsung tanpa didahului Internal PO (IPO) cabang (`internal_shipments` dengan `internalPoId: null`), berstatus awal `in_transit`, dan dikonfirmasi penerimaan fisiknya oleh staf cabang lewat checklist Surat Jalan masuk untuk menambah saldo Inventory Paket Cabang.
 _Avoid_: Pengiriman manual bebas, kiriman ad hoc tanpa surat jalan, mutasi lisan
+
+**Pesanan Pegangan Guru (Teacher Handbook Order)**:
+Permintaan buku satuan oleh staf cabang melalui Dashboard Staf untuk kebutuhan mengajar guru di cabang tersebut, menggunakan master katalog buku dan stok Gudang Pusat yang sama dengan buku reguler. Dapat direvisi atau dibatalkan oleh cabang selama belum berstatus `in_transit`.
+_Avoid_: Pemesanan guru lewat Portal Publik wali murid, pencampuran pesanan guru ke pesanan siswa
+
+**Alokasi Guru (Teacher Allocation)**:
+Rincian peruntukan buku pada Pesanan Pegangan Guru yang mencakup nama guru, jenjang/kelas/rombel, dan jumlah eksemplar. Diisi saat pembuatan pesanan dan dapat dialihkan ke guru lain di cabang yang sama setelah buku diterima di cabang.
+_Avoid_: Alokasi anonim tanpa nama guru, retur ke Pusat setelah diterima cabang
+
+**Surat Jalan Gabungan (Combined Branch Transfer Shipment)**:
+Surat Jalan pengiriman dari Gudang Pusat ke Cabang yang dapat memuat item reguler (buku/paket siswa) sekaligus item Pesanan Pegangan Guru dalam satu pengiriman fisik, dengan pemisahan alokasi sehingga buku Pegangan Guru tidak bercampur dengan stok jual siswa di cabang.
+_Avoid_: Mencampur stok Pegangan Guru ke saldo stok jual siswa cabang
+
+**Settlement Tagihan Cabang (Branch Handbook Settlement)**:
+Penagihan B2B resmi kepada sekolah cabang atas Pesanan Pegangan Guru berdasarkan harga master buku dan jumlah aktual yang dikirim/diterima cabang. Pelunasannya dicatat melalui unggah bukti transfer cabang dan diverifikasi oleh Finance Pusat, serta dipantau di Dashboard dan Laporan Finance.
+_Avoid_: Penagihan berdasarkan jumlah pesan awal saat ada selisih kirim, pelunasan tanpa verifikasi Finance Pusat

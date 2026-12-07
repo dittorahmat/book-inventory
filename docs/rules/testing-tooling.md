@@ -121,3 +121,7 @@ Eksekusi otomasi demo (`demo:automate`) wajib dijalankan di atas server backend 
 
 
 
+
+## Catatan Tambahan Eksekusi, Sub-Agent & Tool Economy (Dipindahkan dari AGENTS.md)
+- **Sub-Agent & Async Execution**: hindari polling loop (`schedule` timer pendek / `manage_subagents list`); gunakan *reactive wakeup*. Delegasi ke `browser subagent` pada origin lokal wajib didahului verifikasi status port server (`Get-NetTCPConnection`). Background task dan server dev yang sudah selesai wajib dibersihkan via `manage_task kill`.
+- **Eksekusi Perintah & Tool Economy**: pemanggilan `bun run check:*` dan `bun test` wajib menyertakan `WaitMsBeforeAsync: 10000`; filter test spesifik (`-t "..."`) saat TDD. Pantau CI dengan `gh pr checks <id> --watch` atau `gh run watch`. Dilarang one-liner `bun run -e '...'` inline multiline di `pwsh`; gunakan skrip `.ts` atau CLI kanonik. Pencarian `rg` wajib menyebut path target eksplisit (`src/`, `test/`). Payload teks panjang CLI (`gh pr edit/create`) wajib memakai `--body-file`.

@@ -20,7 +20,8 @@ describe("E2E Demo Scenario: Part 5 - Skenario 18 s.d. 20 (Laporan, Dashboard, P
     expect(dashJson.data.schools[0].coverage).toBeDefined();
 
     // 2. Sales Report JSON
-    const reportRes = await app.request("/api/sales-report?from=2026-07-01&to=2026-11-30");
+    const today = new Date().toISOString().slice(0, 10);
+    const reportRes = await app.request(`/api/sales-report?from=2026-07-01&to=${today}`);
     expect(reportRes.status).toBe(200);
     const reportJson = await reportRes.json();
     expect(reportJson.success).toBe(true);
@@ -28,7 +29,7 @@ describe("E2E Demo Scenario: Part 5 - Skenario 18 s.d. 20 (Laporan, Dashboard, P
     expect(reportJson.data.bySchool.length).toBeGreaterThan(0);
 
     // 3. Sales Report CSV
-    const csvRes = await app.request("/api/sales-report/csv?from=2026-07-01&to=2026-11-30");
+    const csvRes = await app.request(`/api/sales-report/csv?from=2026-07-01&to=${today}`);
     expect(csvRes.status).toBe(200);
     expect(csvRes.headers.get("Content-Type")).toContain("text/csv");
     const csvText = await csvRes.text();

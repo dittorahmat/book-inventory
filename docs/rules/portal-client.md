@@ -139,3 +139,9 @@ View yang memiliki sub-seksi bertingkat (seperti Seragam dan Gudang Buku):
 
 
 
+
+## Catatan Tambahan UI & Portal (Dipindahkan dari AGENTS.md)
+- **Responsivitas Mobile UI & Cakupan `/browser`**: cek `/browser` wajib mencakup Portal Publik, `/login`, dan Dashboard Staf; header portal/staf dilarang memotong judul (`...`), tab bar portal (`grid-cols-2 sm:flex`) & bottom nav staf (`grid-cols-4`) wajib tanpa scrollbar horizontal, pill stepper wajib `whitespace-nowrap` + `flex-wrap`, badge kartu login wajib `whitespace-nowrap shrink-0`, dan input pencarian + tombol aksi wajib stack vertikal (`flex-col sm:flex-row`) pada layar `< sm`.
+- **Form Validation & Interactive Feedback (§0.63)**: tombol submit form wajib interaktif (dilarang `disabled` pasif saat field belum lengkap, ditegakkan `check:form-buttons`). Validasi kesalahan wajib menampilkan garis merah, `FormFieldFeedback`, `FormSummaryAlert`, auto-focus input pertama, koordinasi draft terpadu, dan alokasi via single-writer `allocationViolation`. Tombol sekunder/batal wajib mewarisi `disabled={isSubmitting}`.
+- **Terminologi Program (§0.68)**: seluruh label UI, tombol, filter, judul portal ("Program Belajar"), dan pesan API wajib memakai istilah "Program" alih-alih "Kurikulum", dengan tetap mempertahankan kolom DB `curriculum` tanpa migrasi destruktif.
+- **Lokasi & Auth Staf**: lokasi transaksi dikunci ke penugasan akun di `src/App.tsx`; header hanya badge (`src/components/layout/AppHeader.tsx`). View staf wajib terikat pada tab aktif (`getVisibleTabsForRole`) atau sub-tab aktif, dilarang memasang fitur aktif pada view yang tab-nya disembunyikan (`visible: () => false` di `staff-tabs.ts`). Unduh file binary/Excel/CSV wajib memakai `readResponseErrorMessage` (`src/lib/api.ts`).
