@@ -322,3 +322,37 @@ describe("Revamped Demo Seeding API", () => {
     }
   });
 });
+
+describe("GET /demo/quick-login-schools", () => {
+  it("returns all non-warehouse schools with seeded branch admin emails", async () => {
+    const extraSchoolId = "school-alw-extra-test";
+    await createTestSchool(db, { id: extraSchoolId, name: "Al Wildan 99", code: "ALW-99", type: "branch" });
+
+    const seedRes = await demoRouter.request("/seed", { method: "POST" });
+    expect(seedRes.status).toBe(200);
+
+    const res = await demoRouter.request("/quick-login-schools");
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(Array.isArray(data.schools)).toBe(true);
+
+    const extra = data.schools.find((s: { id: string }) => s.id === extraSchoolId);
+    expect(extra).toBeDefined();
+    expect(extra.email).toBe("admin.alw99@alwildan.sch.id");
+    expect(data.schools.some((s: { id: string }) => s.id === "school-warehouse")).toBe(false);
+
+    await db.delete(users).where(eq(users.schoolId, extraSchoolId));
+    await db.delete(schools).where(eq(schools.id, extraSchoolId));
+  });
+
+  it("returns 404 when NODE_ENV is production", async () => {
+    const prevEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    try {
+      const res = await demoRouter.request("/quick-login-schools");
+      expect(res.status).toBe(404);
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+    }
+  });
+});
