@@ -76,3 +76,10 @@ Aturan anti-kambuh domain (§0.1+) dimodularisasi ke `docs/rules/` (ditegakkan `
 - **Domain docs**: `GLOSSARY.md` + `docs/adr/` (`docs/agents/domain.md`).
 - **Skill lokal**: `.agents/skills/` (`skills/` dan `.claude/skills/` adalah junction).
 - **Portal publik**: `src/lib/public-portal-url.ts`, `src/components/portal/portal-tabs.ts`, `portal-api.ts`, `src/server/routes/public-*.ts`.
+
+---
+
+## 8. E2E Regression Guardrails
+
+- **Uniform order list & review**: `listUniformOrders` wajib memilih `receivedAt` agar status `Diterima` ter-render; `fetchUniformOrderPayments` wajib membaca `payments` & `pendingCount` dari top-level response `GET /api/uniforms/orders/:id`.
+- **Auth routing**: `App.tsx` wajib mengganti `/login` menjadi `/admin` saat `session` aktif.

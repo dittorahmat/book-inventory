@@ -88,6 +88,7 @@ export async function listUniformOrders(database: AppDatabase, filters: UniformO
       schoolName: schools.name,
       shipmentStatus: uniformOrders.shipmentStatus,
       shippedAt: uniformOrders.shippedAt,
+      receivedAt: uniformOrders.receivedAt,
       shippingCost: uniformOrders.shippingCost,
       shippingResi: uniformOrders.shippingResi,
       invoiceSentAt: uniformOrders.invoiceSentAt,

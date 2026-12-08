@@ -134,6 +134,8 @@ export const deleteUniformPo = (id: string): Promise<{ id: string; poNumber: str
 export interface UniformOrderDetail {
   order: UniformOrderRow & { academicYear: string; notes: string | null; payments?: RawPaymentRow[] };
   items: Array<{ id: string; packageId: string | null; variantId: string | null; size: string; quantity: number; unitPriceSnapshot: number }>;
+  payments?: RawPaymentRow[];
+  pendingCount?: number;
 }
 
 export const fetchUniformOrderDetail = (id: string): Promise<UniformOrderDetail> =>
@@ -142,10 +144,10 @@ export const fetchUniformOrderDetail = (id: string): Promise<UniformOrderDetail>
 /** Detail order → baris review bukti bayar (alokasi seragam dinormalisasi bersama kanal buku). */
 export const fetchUniformOrderPayments = async (id: string): Promise<PaymentReviewSnapshot> => {
   const detail = await fetchUniformOrderDetail(id);
-  const raw = detail.order.payments ?? [];
+  const raw = detail.payments ?? detail.order.payments ?? [];
   return {
     payments: raw.map(normalizePaymentRow),
-    pendingCount: detail.order.pendingCount ?? raw.filter(isPendingPayment).length,
+    pendingCount: detail.pendingCount ?? detail.order.pendingCount ?? raw.filter(isPendingPayment).length,
     remainingAmount: null,
   };
 };
