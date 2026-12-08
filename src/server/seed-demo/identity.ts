@@ -1,4 +1,5 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { SCHOOL_IDS } from "../lib/school-constants";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { accounts, schools, users } from "../../db/schema";
 import type { SeedContext } from "./context";
@@ -127,16 +128,15 @@ export async function seedIdentity({ db: targetDb, now }: SeedContext) {
   // Ensure every non-warehouse school in `schools` has a branch_admin demo account
   const allSchools = await targetDb.select().from(schools);
   const existingAdmins = await targetDb
-    .select({ schoolId: users.schoolId, role: users.role })
-    .from(users);
+    .select({ schoolId: users.schoolId })
+    .from(users)
+    .where(inArray(users.role, ["branch_admin", "school_admin"]));
   const schoolsWithAdmin = new Set(
-    existingAdmins
-      .filter((u) => u.schoolId && (u.role === "branch_admin" || u.role === "school_admin"))
-      .map((u) => u.schoolId as string)
+    existingAdmins.filter((u) => u.schoolId).map((u) => u.schoolId as string)
   );
 
   for (const s of allSchools) {
-    if (s.id === "school-warehouse" || s.type === "warehouse") continue;
+    if (s.id === SCHOOL_IDS.WAREHOUSE || s.type === "warehouse") continue;
     if (schoolsWithAdmin.has(s.id)) continue;
     const slug = (s.code || s.id).toLowerCase().replace(/[^a-z0-9]/g, "");
     await ensureDemoUser(

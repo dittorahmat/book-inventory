@@ -7,6 +7,7 @@ import { asc, inArray, ne } from "drizzle-orm";
 import { runDemoSeed } from "../seed";
 import { accessErrorResponse, requireCentralAdmin, resolveLogisticsActor, resolveRequestActor } from "../services/access-scope";
 import { idSchema } from "../lib/validators";
+import { SCHOOL_IDS } from "../lib/school-constants";
 import {
   overrideBookStock,
   overridePackageStock,
@@ -28,19 +29,18 @@ demoRouter.get("/quick-login-schools", async (c) => {
   const allSchools = await db
     .select({ id: schools.id, name: schools.name, code: schools.code, type: schools.type })
     .from(schools)
-    .where(ne(schools.id, "school-warehouse"))
+    .where(ne(schools.id, SCHOOL_IDS.WAREHOUSE))
     .orderBy(asc(schools.code), asc(schools.name));
 
   const allUsers = await db
     .select({ email: users.email, name: users.name, role: users.role, schoolId: users.schoolId })
     .from(users)
     .where(inArray(users.role, ["branch_admin", "school_admin"]))
-    .limit(100);
+    .limit(200);
 
   const adminBySchool = new Map<string, { email: string; label: string }>();
   for (const u of allUsers) {
     if (!u.schoolId) continue;
-    if (u.role !== "branch_admin" && u.role !== "school_admin") continue;
     if (!adminBySchool.has(u.schoolId)) {
       adminBySchool.set(u.schoolId, { email: u.email, label: u.name });
     }
@@ -59,7 +59,7 @@ demoRouter.get("/quick-login-schools", async (c) => {
       };
     });
 
-  return c.json({ schools: result });
+  return c.json({ success: true, data: { schools: result }, schools: result });
 });
 
 const bookStockOverrideSchema = z.object({

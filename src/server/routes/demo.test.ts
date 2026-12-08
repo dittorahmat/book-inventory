@@ -27,6 +27,7 @@ import { eq, inArray } from "drizzle-orm";
 import { effectiveSellPrice } from "../../lib/book-pricing";
 import { DEMO_STOCK_OVERRIDE_KEY, setDemoStockOverrideEnabled } from "../services/demo-stock-override";
 import { createTestBook, createTestPackage, createTestSchool } from "../lib/test-fixtures";
+import { SCHOOL_IDS } from "../lib/school-constants";
 
 const SEEDED_PACKAGE_IDS = ["pkg-sd1-int", "pkg-sd1-nas", "pkg-sd2-int", "pkg-sd2-nas"];
 
@@ -339,7 +340,7 @@ describe("GET /demo/quick-login-schools", () => {
     const extra = data.schools.find((s: { id: string }) => s.id === extraSchoolId);
     expect(extra).toBeDefined();
     expect(extra.email).toBe("admin.alw99@alwildan.sch.id");
-    expect(data.schools.some((s: { id: string }) => s.id === "school-warehouse")).toBe(false);
+    expect(data.schools.some((s: { id: string }) => s.id === SCHOOL_IDS.WAREHOUSE)).toBe(false);
 
     await db.delete(users).where(eq(users.schoolId, extraSchoolId));
     await db.delete(schools).where(eq(schools.id, extraSchoolId));

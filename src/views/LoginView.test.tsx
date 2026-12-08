@@ -29,10 +29,13 @@ describe("LoginView", () => {
     globalThis.fetch = mock(async () =>
       new Response(
         JSON.stringify({
-          schools: [
-            { id: "school-alw-1", name: "Al Wildan 1", code: "ALW-01-HQ", email: "admin.pusat@alwildan.sch.id", label: "School Admin Al Wildan 1" },
-            { id: "school-alw-5", name: "Al Wildan 5", code: "ALW-05", email: "admin.alw05@alwildan.sch.id", label: "Branch Admin Al Wildan 5" },
-          ],
+          success: true,
+          data: {
+            schools: [
+              { id: "school-alw-1", name: "Al Wildan 1", code: "ALW-01-HQ", email: "admin.pusat@alwildan.sch.id", label: "School Admin Al Wildan 1" },
+              { id: "school-alw-5", name: "Al Wildan 5", code: "ALW-05", email: "admin.alw05@alwildan.sch.id", label: "Branch Admin Al Wildan 5" },
+            ],
+          },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } }
       )
@@ -41,10 +44,9 @@ describe("LoginView", () => {
     const onLoginSuccess = mock(() => {});
     render(<LoginView onLoginSuccess={onLoginSuccess} />);
 
+    const select = await waitFor(() => screen.getByLabelText("Pilih Sekolah Branch Admin") as HTMLSelectElement);
     expect(screen.getByText("Central Admin (Logistik)")).toBeDefined();
     expect(screen.getByText("Admin Gudang Buku")).toBeDefined();
-
-    const select = await waitFor(() => screen.getByLabelText("Pilih Sekolah Branch Admin") as HTMLSelectElement);
     expect(select.options.length).toBe(2);
 
     fireEvent.change(select, { target: { value: "admin.alw05@alwildan.sch.id" } });

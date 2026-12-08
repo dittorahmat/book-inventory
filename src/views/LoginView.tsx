@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { signIn } from "../lib/auth-client";
-import { postJson } from "../lib/api";
+import { getJson, postJson } from "../lib/api";
 import { Shield, Sparkles, School, ArrowRight, Loader2 } from "lucide-react";
 
 interface LoginViewProps {
@@ -30,27 +30,24 @@ export function LoginView({ onLoginSuccess, onNavigateToPublicPortal }: LoginVie
   const [isLoading, setIsLoading] = useState(false);
   const [quickSchools, setQuickSchools] = useState<QuickLoginSchool[]>([]);
   const [selectedSchoolEmail, setSelectedSchoolEmail] = useState("");
-  const [quickLoginEnabled, setQuickLoginEnabled] = useState(true);
+  const [quickLoginEnabled, setQuickLoginEnabled] = useState(false);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/demo/quick-login-schools")
-      .then(async (res) => {
+    getJson<{ schools?: QuickLoginSchool[] }>("/api/demo/quick-login-schools")
+      .then((data) => {
         if (!active) return;
-        if (res.status === 404) {
-          setQuickLoginEnabled(false);
-          return;
-        }
-        if (!res.ok) return;
-        const data = (await res.json()) as { schools?: QuickLoginSchool[] };
-        const list = data.schools ?? [];
+        const list = data?.schools ?? [];
         setQuickSchools(list);
+        setQuickLoginEnabled(true);
         if (list.length > 0) {
           setSelectedSchoolEmail((prev) => prev || list[0].email);
         }
       })
-      .catch(() => {
-        // Keep central quick login available if network/test stubbing omits this endpoint
+      .catch((err) => {
+        if (!active) return;
+        console.debug("Quick login disabled or unavailable:", err);
+        setQuickLoginEnabled(false);
       });
     return () => {
       active = false;
@@ -237,7 +234,7 @@ export function LoginView({ onLoginSuccess, onNavigateToPublicPortal }: LoginVie
                         aria-label="Pilih Sekolah Branch Admin"
                         value={selectedSchoolEmail}
                         onChange={(e) => setSelectedSchoolEmail(e.target.value)}
-                        className="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-[#CED0D4] rounded-lg focus:outline-none focus:border-[#1877F2] text-[#050505]"
+                        className="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-[#CED0D4] rounded-xl focus:outline-none focus:border-[#1877F2] text-[#050505]"
                       >
                         {quickSchools.map((s) => (
                           <option key={s.id} value={s.email}>
@@ -249,7 +246,7 @@ export function LoginView({ onLoginSuccess, onNavigateToPublicPortal }: LoginVie
                         type="button"
                         disabled={!selectedSchoolEmail || isLoading}
                         onClick={() => handleQuickDemo(selectedSchoolEmail)}
-                        className="px-3 py-2 bg-[#1877F2] hover:bg-[#166FE5] text-white rounded-lg text-xs font-bold shrink-0 disabled:opacity-50 transition-colors"
+                        className="px-3 py-2 bg-[#1877F2] hover:bg-[#166FE5] active:scale-[0.98] text-white rounded-xl text-xs font-bold shrink-0 disabled:opacity-50 transition-all"
                       >
                         Quick Login
                       </button>
