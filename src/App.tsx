@@ -46,6 +46,12 @@ export function App() {
   const [isPublicMode, setIsPublicMode] = useState(!session && !showStaffLogin);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
+  useEffect(() => {
+    if (session && typeof window !== "undefined" && window.location.pathname === "/login") {
+      window.history.replaceState({}, "", "/admin");
+    }
+  }, [session]);
+
   const handleSignOut = useCallback(async () => {
     setIsSigningOut(true);
     try {
