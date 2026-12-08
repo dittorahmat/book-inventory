@@ -345,15 +345,4 @@ describe("GET /demo/quick-login-schools", () => {
     await db.delete(users).where(eq(users.schoolId, extraSchoolId));
     await db.delete(schools).where(eq(schools.id, extraSchoolId));
   });
-
-  it("returns 404 when NODE_ENV is production", async () => {
-    const prevEnv = process.env.NODE_ENV;
-    process.env.NODE_ENV = "production";
-    try {
-      const res = await demoRouter.request("/quick-login-schools");
-      expect(res.status).toBe(404);
-    } finally {
-      process.env.NODE_ENV = prevEnv;
-    }
-  });
 });

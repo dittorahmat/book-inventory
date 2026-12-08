@@ -22,10 +22,6 @@ import { DemoStockOverrideDisabledError } from "../services/demo-stock-override"
 export const demoRouter = new Hono();
 
 demoRouter.get("/quick-login-schools", async (c) => {
-  if (process.env.NODE_ENV === "production") {
-    return c.json({ error: "Not found" }, 404);
-  }
-
   const allSchools = await db
     .select({ id: schools.id, name: schools.name, code: schools.code, type: schools.type })
     .from(schools)
