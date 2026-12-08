@@ -20,7 +20,7 @@ let targetDir = worktreeName;
 if (!worktreeName.includes("/") && !worktreeName.includes("\\")) {
   const siblingPath = resolve(join(process.cwd(), "..", worktreeName));
   const subPath = resolve(join(process.cwd(), worktreeName));
-  if (existsSync(siblingPath)) {
+  if (existsSync(join(siblingPath, ".git"))) {
     targetDir = siblingPath;
   } else {
     targetDir = subPath;
