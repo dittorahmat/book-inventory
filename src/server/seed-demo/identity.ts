@@ -1,4 +1,5 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { SCHOOL_IDS } from "../lib/school-constants";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { accounts, schools, users } from "../../db/schema";
 import type { SeedContext } from "./context";
@@ -121,57 +122,94 @@ export async function seedIdentity({ db: targetDb, now }: SeedContext) {
   const demoPasswordHash = await hashPassword("password123");
   const userStamp = new Date(now);
   for (const u of DEMO_USERS) {
-    await targetDb
-      .insert(users)
-      .values({
-        id: u.id,
-        name: u.name,
-        email: u.email,
-        emailVerified: true,
-        role: u.role,
-        schoolId: u.schoolId,
-        createdAt: userStamp,
-        updatedAt: userStamp,
-      })
-      .onConflictDoNothing();
+    await ensureDemoUser(targetDb, u, demoPasswordHash, userStamp);
+  }
 
-    // For Better-Auth credential accounts: accountId WAJIB user id —
-    // sign-in mencocokkan accountId === user.id (bukan email); baris
-    // ber-accountId email tak pernah ketemu → 401 permanen (Okt 2026).
-    await targetDb
-      .insert(accounts)
-      .values({
-        id: `acc-${u.id}`,
-        userId: u.id,
-        accountId: u.id,
-        providerId: "credential",
-        password: demoPasswordHash,
-        createdAt: userStamp,
-        updatedAt: userStamp,
-      })
-      .onConflictDoNothing();
+  // Ensure every non-warehouse school in `schools` has a branch_admin demo account
+  const allSchools = await targetDb.select().from(schools);
+  const existingAdmins = await targetDb
+    .select({ schoolId: users.schoolId })
+    .from(users)
+    .where(inArray(users.role, ["branch_admin", "school_admin"]));
+  const schoolsWithAdmin = new Set(
+    existingAdmins.filter((u) => u.schoolId).map((u) => u.schoolId as string)
+  );
 
-    // Self-healing: stub warisan (tak terverifikasi) diganti hash asli,
-    // dan accountId email warisan dipetakan ke user id.
-    const [existing] = await targetDb
-      .select({ accountId: accounts.accountId, password: accounts.password })
-      .from(accounts)
+  for (const s of allSchools) {
+    if (s.id === SCHOOL_IDS.WAREHOUSE || s.type === "warehouse") continue;
+    if (schoolsWithAdmin.has(s.id)) continue;
+    const slug = (s.code || s.id).toLowerCase().replace(/[^a-z0-9]/g, "");
+    await ensureDemoUser(
+      targetDb,
+      {
+        id: `usr-admin-${s.id}`,
+        name: `Branch Admin ${s.name}`,
+        email: `admin.${slug}@alwildan.sch.id`,
+        role: "branch_admin",
+        schoolId: s.id,
+      },
+      demoPasswordHash,
+      userStamp
+    );
+  }
+}
+
+async function ensureDemoUser(
+  targetDb: SeedContext["db"],
+  u: { id: string; name: string; email: string; role: typeof users.$inferInsert["role"]; schoolId: string },
+  demoPasswordHash: string,
+  userStamp: Date
+) {
+  await targetDb
+    .insert(users)
+    .values({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      emailVerified: true,
+      role: u.role,
+      schoolId: u.schoolId,
+      createdAt: userStamp,
+      updatedAt: userStamp,
+    })
+    .onConflictDoNothing();
+
+  // For Better-Auth credential accounts: accountId WAJIB user id —
+  // sign-in mencocokkan accountId === user.id (bukan email); baris
+  // ber-accountId email tak pernah ketemu → 401 permanen (Okt 2026).
+  await targetDb
+    .insert(accounts)
+    .values({
+      id: `acc-${u.id}`,
+      userId: u.id,
+      accountId: u.id,
+      providerId: "credential",
+      password: demoPasswordHash,
+      createdAt: userStamp,
+      updatedAt: userStamp,
+    })
+    .onConflictDoNothing();
+
+  // Self-healing: stub warisan (tak terverifikasi) diganti hash asli,
+  // dan accountId email warisan dipetakan ke user id.
+  const [existing] = await targetDb
+    .select({ accountId: accounts.accountId, password: accounts.password })
+    .from(accounts)
+    .where(eq(accounts.id, `acc-${u.id}`));
+  if (!existing) return;
+  let valid = false;
+  try {
+    valid = existing.password
+      ? await verifyPassword({ hash: existing.password, password: "password123" })
+      : false;
+  } catch {
+    // Hash stub lama memang tak bisa diparse; dianggap tidak valid.
+    valid = false;
+  }
+  if (!valid || existing.accountId !== u.id) {
+    await targetDb
+      .update(accounts)
+      .set({ accountId: u.id, password: demoPasswordHash, updatedAt: userStamp })
       .where(eq(accounts.id, `acc-${u.id}`));
-    if (!existing) continue;
-    let valid = false;
-    try {
-      valid = existing.password
-        ? await verifyPassword({ hash: existing.password, password: "password123" })
-        : false;
-    } catch {
-      // Hash stub lama memang tak bisa diparse; dianggap tidak valid.
-      valid = false;
-    }
-    if (!valid || existing.accountId !== u.id) {
-      await targetDb
-        .update(accounts)
-        .set({ accountId: u.id, password: demoPasswordHash, updatedAt: userStamp })
-        .where(eq(accounts.id, `acc-${u.id}`));
-    }
   }
 }

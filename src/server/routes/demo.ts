@@ -2,9 +2,12 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { zValidator } from "@hono/zod-validator";
 import { db } from "../../db";
+import { schools, users } from "../../db/schema";
+import { asc, inArray, ne } from "drizzle-orm";
 import { runDemoSeed } from "../seed";
 import { accessErrorResponse, requireCentralAdmin, resolveLogisticsActor, resolveRequestActor } from "../services/access-scope";
 import { idSchema } from "../lib/validators";
+import { SCHOOL_IDS } from "../lib/school-constants";
 import {
   overrideBookStock,
   overridePackageStock,
@@ -17,6 +20,47 @@ import {
 import { DemoStockOverrideDisabledError } from "../services/demo-stock-override";
 
 export const demoRouter = new Hono();
+
+demoRouter.get("/quick-login-schools", async (c) => {
+  if (process.env.NODE_ENV === "production") {
+    return c.json({ error: "Not found" }, 404);
+  }
+
+  const allSchools = await db
+    .select({ id: schools.id, name: schools.name, code: schools.code, type: schools.type })
+    .from(schools)
+    .where(ne(schools.id, SCHOOL_IDS.WAREHOUSE))
+    .orderBy(asc(schools.code), asc(schools.name));
+
+  const allUsers = await db
+    .select({ email: users.email, name: users.name, role: users.role, schoolId: users.schoolId })
+    .from(users)
+    .where(inArray(users.role, ["branch_admin", "school_admin"]))
+    .limit(200);
+
+  const adminBySchool = new Map<string, { email: string; label: string }>();
+  for (const u of allUsers) {
+    if (!u.schoolId) continue;
+    if (!adminBySchool.has(u.schoolId)) {
+      adminBySchool.set(u.schoolId, { email: u.email, label: u.name });
+    }
+  }
+
+  const result = allSchools
+    .filter((s) => s.type !== "warehouse" && adminBySchool.has(s.id))
+    .map((s) => {
+      const admin = adminBySchool.get(s.id)!;
+      return {
+        id: s.id,
+        name: s.name,
+        code: s.code,
+        email: admin.email,
+        label: admin.label,
+      };
+    });
+
+  return c.json({ success: true, data: { schools: result }, schools: result });
+});
 
 const bookStockOverrideSchema = z.object({
   schoolId: idSchema,
