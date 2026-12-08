@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signIn } from "../lib/auth-client";
 import { postJson } from "../lib/api";
 import { Shield, Sparkles, School, ArrowRight, Loader2 } from "lucide-react";
@@ -8,14 +8,18 @@ interface LoginViewProps {
   onNavigateToPublicPortal?: () => void;
 }
 
-const DEMO_ACCOUNTS = [
+interface QuickLoginSchool {
+  id: string;
+  name: string;
+  code: string;
+  email: string;
+  label: string;
+}
+
+const CENTRAL_DEMO_ACCOUNTS = [
   { email: "admin.gudang@alwildan.sch.id", label: "Central Admin (Logistik)", tag: "Semua Lokasi", Icon: Shield },
   { email: "admin.buku@alwildan.sch.id", label: "Admin Gudang Buku", tag: "Gudang Buku", Icon: Shield },
   { email: "admin.seragam@alwildan.sch.id", label: "Admin Gudang Seragam", tag: "Gudang Seragam", Icon: Shield },
-  { email: "admin.pusat@alwildan.sch.id", label: "School Admin 1", tag: "Al Wildan 1", Icon: School },
-  { email: "admin.cabang2@alwildan.sch.id", label: "Branch Admin 2", tag: "Al Wildan 2", Icon: School },
-  { email: "admin.cabang3@alwildan.sch.id", label: "Branch Admin 3", tag: "Al Wildan 3", Icon: School },
-  { email: "admin.cabang4@alwildan.sch.id", label: "Branch Admin 4", tag: "Al Wildan 4", Icon: School },
   { email: "admin.logistik@alwildan.sch.id", label: "Admin Logistik", tag: "Gudang Buku + Seragam", Icon: Shield },
 ];
 
@@ -24,6 +28,34 @@ export function LoginView({ onLoginSuccess, onNavigateToPublicPortal }: LoginVie
   const [password, setPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [quickSchools, setQuickSchools] = useState<QuickLoginSchool[]>([]);
+  const [selectedSchoolEmail, setSelectedSchoolEmail] = useState("");
+  const [quickLoginEnabled, setQuickLoginEnabled] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/demo/quick-login-schools")
+      .then(async (res) => {
+        if (!active) return;
+        if (res.status === 404) {
+          setQuickLoginEnabled(false);
+          return;
+        }
+        if (!res.ok) return;
+        const data = (await res.json()) as { schools?: QuickLoginSchool[] };
+        const list = data.schools ?? [];
+        setQuickSchools(list);
+        if (list.length > 0) {
+          setSelectedSchoolEmail((prev) => prev || list[0].email);
+        }
+      })
+      .catch(() => {
+        // Keep central quick login available if network/test stubbing omits this endpoint
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLogin = async (e?: React.FormEvent, customEmail?: string, customPass?: string) => {
     if (e) e.preventDefault();
@@ -155,44 +187,77 @@ export function LoginView({ onLoginSuccess, onNavigateToPublicPortal }: LoginVie
             </form>
 
             {/* Quick Demo Access Switcher */}
-            <div className="mt-6 pt-5 border-t border-[#E4E6EB]">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-[#65676B] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#1877F2]" /> Akses Demo Cepat
-                </span>
-                <button
-                  type="button"
-                  onClick={handleSeedDemo}
-                  className="text-xs font-semibold text-[#1877F2] hover:underline"
-                >
-                  Seed Cambridge Demo
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                {DEMO_ACCOUNTS.map(({ email: demoEmail, label, tag, Icon }) => (
+            {quickLoginEnabled && (
+              <div className="mt-6 pt-5 border-t border-[#E4E6EB]">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold text-[#65676B] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#1877F2]" /> Akses Demo Cepat
+                  </span>
                   <button
-                    key={demoEmail}
                     type="button"
-                    onClick={() => handleQuickDemo(demoEmail)}
-                    className="w-full text-left p-2.5 rounded-xl border border-[#E4E6EB] hover:border-[#1877F2] hover:bg-[#E7F3FF]/40 transition-all flex items-center justify-between gap-2 group active:scale-[0.98]"
+                    onClick={handleSeedDemo}
+                    className="text-xs font-semibold text-[#1877F2] hover:underline"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-2 rounded-full bg-[#E7F3FF] text-[#1877F2] shrink-0">
-                        <Icon className="w-4 h-4 text-[#1877F2]" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#050505] truncate">{label}</div>
-                        <div className="text-[11px] text-[#65676B] truncate">{demoEmail}</div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-bold bg-[#F0F2F5] px-2 py-0.5 rounded-full text-[#050505] group-hover:bg-[#1877F2] group-hover:text-white transition-colors shrink-0 whitespace-nowrap">
-                      {tag}
-                    </span>
+                    Seed Cambridge Demo
                   </button>
-                ))}
+                </div>
+
+                <div className="space-y-2">
+                  {CENTRAL_DEMO_ACCOUNTS.map(({ email: demoEmail, label, tag, Icon }) => (
+                    <button
+                      key={demoEmail}
+                      type="button"
+                      onClick={() => handleQuickDemo(demoEmail)}
+                      className="w-full text-left p-2.5 rounded-xl border border-[#E4E6EB] hover:border-[#1877F2] hover:bg-[#E7F3FF]/40 transition-all flex items-center justify-between gap-2 group active:scale-[0.98]"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="p-2 rounded-full bg-[#E7F3FF] text-[#1877F2] shrink-0">
+                          <Icon className="w-4 h-4 text-[#1877F2]" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-[#050505] truncate">{label}</div>
+                          <div className="text-[11px] text-[#65676B] truncate">{demoEmail}</div>
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-bold bg-[#F0F2F5] px-2 py-0.5 rounded-full text-[#050505] group-hover:bg-[#1877F2] group-hover:text-white transition-colors shrink-0 whitespace-nowrap">
+                        {tag}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                {quickSchools.length > 0 && (
+                  <div className="mt-3 pt-3 border-t border-[#F0F2F5]">
+                    <label htmlFor="quick-login-school-select" className="block text-[11px] font-bold text-[#65676B] mb-1.5 flex items-center gap-1.5">
+                      <School className="w-3.5 h-3.5 text-[#1877F2]" /> Admin Cabang / Sekolah
+                    </label>
+                    <div className="flex gap-2">
+                      <select
+                        id="quick-login-school-select"
+                        aria-label="Pilih Sekolah Branch Admin"
+                        value={selectedSchoolEmail}
+                        onChange={(e) => setSelectedSchoolEmail(e.target.value)}
+                        className="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-[#CED0D4] rounded-lg focus:outline-none focus:border-[#1877F2] text-[#050505]"
+                      >
+                        {quickSchools.map((s) => (
+                          <option key={s.id} value={s.email}>
+                            {s.name} ({s.code})
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={!selectedSchoolEmail || isLoading}
+                        onClick={() => handleQuickDemo(selectedSchoolEmail)}
+                        className="px-3 py-2 bg-[#1877F2] hover:bg-[#166FE5] text-white rounded-lg text-xs font-bold shrink-0 disabled:opacity-50 transition-colors"
+                      >
+                        Quick Login
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
           </div>
 
           <div className="text-center text-xs text-[#65676B] mt-4">
