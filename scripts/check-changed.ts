@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 
 const staged = process.argv.includes("--staged");
-const eslintCommand = ["bun", "x", "eslint"];
+const eslintCommand = [process.execPath, "x", "eslint"];
 
 const git = (...args: string[]): string => execFileSync("git", args, { encoding: "utf8" });
 const lines = (...args: string[]): string[] =>
@@ -39,7 +39,7 @@ const run = (command: string[]): void => {
 
 const runBun = (script: string): void => {
   const parts = script.split(" ");
-  run(["bun", "run", parts[0], ...parts.slice(1)]);
+  run([process.execPath, "run", parts[0], ...parts.slice(1)]);
 };
 
 console.log(
@@ -115,7 +115,7 @@ if (has(/^(src\/.*\.test\.tsx?$|src\/test-dom|test\/|bunfig\.toml)/)) {
   runBun("check:parser-tokens");
   const changedTestFiles = changed.filter((file) => /\.(test|spec)\.(ts|tsx)$/.test(file));
   if (changedTestFiles.length > 0) {
-    run(["bun", "test", ...changedTestFiles]);
+    run([process.execPath, "test", ...changedTestFiles]);
   }
 }
 

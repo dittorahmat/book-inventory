@@ -84,3 +84,7 @@ Aturan anti-kambuh domain (§0.1+) dimodularisasi ke `docs/rules/` (ditegakkan `
 - **Uniform order list & review**: `listUniformOrders` wajib memilih `receivedAt` agar status `Diterima` ter-render; `fetchUniformOrderPayments` wajib membaca `payments` & `pendingCount` dari top-level response `GET /api/uniforms/orders/:id`.
 - **Uniform gender & public tabs**: `useUniformOrder` wajib mengosongkan `visibleVariants`/`visiblePackages` saat `gender` belum dipilih; `PortalTabs` wajib `lg:flex-nowrap whitespace-nowrap` agar 4 tab tetap satu baris di desktop.
 - **Auth routing**: `App.tsx` wajib mengganti `/login` menjadi `/admin` saat `session` aktif.
+- **Uniform Khimar pre-selection**: `useUniformOrder` wajib membatasi pre-seleksi Khimar SD hanya untuk siswa perempuan (`s.gender === "female"`).
+- **Student search min-length**: `useStudentSearch` wajib memvalidasi `query.trim().length >= 2` di klien sebelum memanggil API pencarian.
+- **Uniform return empty state**: `PublicUniformReturnView` wajib menyediakan tombol `Ganti Murid` saat `orders.length === 0`.
+- **Book return withdrawal toggle**: `BookReturnFormStep` wajib mereset `fieldErrors` saat toggle `Siswa Mengundurkan Diri?` berubah.

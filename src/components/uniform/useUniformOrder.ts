@@ -170,9 +170,9 @@ export function useUniformOrder() {
       }
 
       // Pre-seleksi ukuran Khimar SD sesuai kelas siswa (ADR-0024):
-      // Kelas 1-2 -> Size 1, Kelas 3-6 -> Size 4
+      // Kelas 1-2 -> Size 1, Kelas 3-6 -> Size 4 (hanya untuk siswa perempuan / Akhwat)
       // Dan otomatis set default qty = 1 untuk setiap varian Khimar SD (Issue #533)
-      const defaultKhimarSize = getDefaultKhimarSdSize(s.gradeLevel);
+      const defaultKhimarSize = s.gender === "female" ? getDefaultKhimarSdSize(s.gradeLevel) : null;
       if (defaultKhimarSize) {
         const initialSizes: Record<string, string> = {};
         const initialKhimarQty: Record<string, number> = {};
