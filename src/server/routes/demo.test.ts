@@ -334,13 +334,14 @@ describe("GET /demo/quick-login-schools", () => {
 
     const res = await demoRouter.request("/quick-login-schools");
     expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(Array.isArray(data.schools)).toBe(true);
+    const json = await res.json();
+    const list = json.data?.schools ?? [];
+    expect(Array.isArray(list)).toBe(true);
 
-    const extra = data.schools.find((s: { id: string }) => s.id === extraSchoolId);
+    const extra = list.find((s: { id: string }) => s.id === extraSchoolId);
     expect(extra).toBeDefined();
     expect(extra.email).toBe("admin.alw99@alwildan.sch.id");
-    expect(data.schools.some((s: { id: string }) => s.id === SCHOOL_IDS.WAREHOUSE)).toBe(false);
+    expect(list.some((s: { id: string }) => s.id === SCHOOL_IDS.WAREHOUSE)).toBe(false);
 
     await db.delete(users).where(eq(users.schoolId, extraSchoolId));
     await db.delete(schools).where(eq(schools.id, extraSchoolId));

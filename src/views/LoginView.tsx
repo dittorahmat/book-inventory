@@ -193,7 +193,7 @@ export function LoginView({ onLoginSuccess, onNavigateToPublicPortal }: LoginVie
                   <button
                     type="button"
                     onClick={handleSeedDemo}
-                    className="text-xs font-semibold text-[#1877F2] hover:underline"
+                    className="text-xs font-semibold text-[#1877F2] hover:underline active:scale-[0.98] transition-transform"
                   >
                     Seed Cambridge Demo
                   </button>
@@ -231,7 +231,6 @@ export function LoginView({ onLoginSuccess, onNavigateToPublicPortal }: LoginVie
                     <div className="flex gap-2">
                       <select
                         id="quick-login-school-select"
-                        aria-label="Pilih Sekolah Branch Admin"
                         value={selectedSchoolEmail}
                         onChange={(e) => setSelectedSchoolEmail(e.target.value)}
                         className="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-[#CED0D4] rounded-xl focus:outline-none focus:border-[#1877F2] text-[#050505]"
