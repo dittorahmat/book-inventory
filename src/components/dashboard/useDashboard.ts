@@ -27,12 +27,16 @@ async function fetchDashboardSummary(
   }
 }
 
-export function useDashboard(schoolId: string | null) {
+export function useDashboard(schoolId: string | null, enabled = true) {
   const [data, setData] = useState<DashboardSummaryPayload | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (!enabled) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     setError(null);
     try {
@@ -42,7 +46,7 @@ export function useDashboard(schoolId: string | null) {
     } finally {
       setIsLoading(false);
     }
-  }, [schoolId]);
+  }, [schoolId, enabled]);
 
   useEffect(() => {
     load();

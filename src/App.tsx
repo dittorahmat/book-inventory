@@ -60,6 +60,7 @@ export function App() {
       // Abaikan error jaringan saat logout dan tetap bersihkan view staf
     } finally {
       setIsSigningOut(false);
+      setSelectedSchool(null);
       setShowStaffLogin(true);
       setIsPublicMode(false);
       if (typeof window !== "undefined") {

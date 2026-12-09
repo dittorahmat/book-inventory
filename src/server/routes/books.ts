@@ -30,7 +30,9 @@ import {
 } from "../services/book-packages";
 import {
   accessErrorResponse,
+  requireAuthenticatedActor,
   resolveLogisticsActor,
+  resolveRequestActor,
 } from "../services/access-scope";
 import {
   replaceBookSuppliers,
@@ -87,7 +89,7 @@ function withEffectivePrices<T extends { price: number; buyPrice: number; sellPr
 
 booksRouter.get("/", async (c) => {
   try {
-    await resolveLogisticsActor(c);
+    requireAuthenticatedActor(await resolveRequestActor(c));
     const allBooks: Array<typeof books.$inferSelect> = await db.select().from(books);
     const byBook = new Map<string, string[]>();
 
