@@ -26,12 +26,14 @@ demoRouter.get("/quick-login-schools", async (c) => {
     .select({ id: schools.id, name: schools.name, code: schools.code, type: schools.type })
     .from(schools)
     .where(ne(schools.id, SCHOOL_IDS.WAREHOUSE))
-    .orderBy(asc(schools.code), asc(schools.name));
+    .orderBy(asc(schools.code), asc(schools.name))
+    .limit(100);
 
   const allUsers = await db
     .select({ email: users.email, name: users.name, role: users.role, schoolId: users.schoolId })
     .from(users)
     .where(inArray(users.role, ["branch_admin", "school_admin"]))
+    .orderBy(asc(users.createdAt), asc(users.id))
     .limit(200);
 
   const adminBySchool = new Map<string, { email: string; label: string }>();
@@ -55,7 +57,7 @@ demoRouter.get("/quick-login-schools", async (c) => {
       };
     });
 
-  return c.json({ success: true, data: { schools: result }, schools: result });
+  return c.json({ success: true, data: { schools: result } });
 });
 
 const bookStockOverrideSchema = z.object({

@@ -44,7 +44,7 @@ describe("LoginView", () => {
     const onLoginSuccess = mock(() => {});
     render(<LoginView onLoginSuccess={onLoginSuccess} />);
 
-    const select = await waitFor(() => screen.getByLabelText("Pilih Sekolah Branch Admin") as HTMLSelectElement);
+    const select = await waitFor(() => screen.getByLabelText(/Admin Cabang \/ Sekolah/i) as HTMLSelectElement);
     expect(screen.getByText("Central Admin (Logistik)")).toBeDefined();
     expect(screen.getByText("Admin Gudang Buku")).toBeDefined();
     expect(select.options.length).toBe(2);
