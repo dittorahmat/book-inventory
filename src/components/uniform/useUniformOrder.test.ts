@@ -280,4 +280,70 @@ describe("useUniformOrder hook API interaction", () => {
     expect(result.current.isPostalCodeValid).toBe(true);
     expect(capturedBody).toBeNull();
   });
+
+  it("keeps visibleVariants and visiblePackages empty until gender is selected", async () => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/catalog")) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              packages: [
+                {
+                  id: "pkg-sd-ikh",
+                  name: "Paket Seragam SD Ikhwan",
+                  price: 1500000,
+                  bom: [{ variantId: "uv-kain-ikh", qty: 1, size: "—" }],
+                },
+              ],
+              variants: [
+                {
+                  id: "uv-kain-ikh",
+                  code: "UNI-SD-IKH-KAIN",
+                  name: "Kain Harian Ikhwan",
+                  kind: "kain_harian",
+                  gender: "male",
+                  jenjang: "sd",
+                  price: 1500000,
+                  sizes: ["—"],
+                  stock: [],
+                },
+              ],
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(JSON.stringify({ success: true, data: { open: true } }), { status: 200 });
+    }) as typeof fetch;
+
+    const { result } = renderHook(() => useUniformOrder());
+
+    await act(async () => {
+      await result.current.selectStudent({
+        id: "std-no-gender",
+        nis: "2024101099",
+        name: "Hasan",
+        gender: null,
+        gradeLevel: "1",
+        academicYear: "2026/2027",
+        status: "active",
+        schoolId: "school-alw-1",
+        schoolName: "Al Wildan 1",
+        canOrder: true,
+      } as unknown as UniformStudent);
+    });
+
+    expect(result.current.visibleVariants).toEqual([]);
+    expect(result.current.visiblePackages).toEqual([]);
+    expect(result.current.total).toBe(0);
+
+    act(() => {
+      result.current.setSelectedGender("male");
+    });
+
+    expect(result.current.visibleVariants).toHaveLength(1);
+    expect(result.current.visiblePackages).toHaveLength(1);
+  });
 });

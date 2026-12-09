@@ -97,16 +97,16 @@ export function useUniformOrder() {
   const gender = student?.gender ?? (selectedGender || null);
 
   const visibleVariants = useMemo(
-    () => catalog?.variants.filter((v) => v.jenjang === jenjang && (!gender || v.gender === gender)) ?? [],
+    () => (gender ? catalog?.variants.filter((v) => v.jenjang === jenjang && v.gender === gender) ?? [] : []),
     [catalog, jenjang, gender]
   );
   const visiblePackages = useMemo(() => {
-    if (!catalog) return [];
+    if (!catalog || !gender) return [];
     const variantById = new Map(catalog.variants.map((v) => [v.id, v]));
     return catalog.packages.filter((p) =>
       p.bom.every((b) => {
         const v = variantById.get(b.variantId);
-        return v && v.jenjang === jenjang && (!gender || v.gender === gender);
+        return v && v.jenjang === jenjang && v.gender === gender;
       })
     );
   }, [catalog, jenjang, gender]);
@@ -157,14 +157,16 @@ export function useUniformOrder() {
       setCatalog(catalogData);
       setSatuanOpen(satuan.open);
 
-      // Otomatis pilih paket bahan kain harian dan varian olahraga yang cocok
-      const matched = findMatchingUniformSelection(s, catalogData);
-      if (matched.package) {
-        setPackageQty({ [matched.package.id]: 1 });
-      }
-      if (matched.olahraga) {
-        // Otomatis siapkan 1 stel olahraga (namun menunggu ukuran dipilih di UI)
-        setSatuanQty({ [matched.olahraga.id]: 1 });
+      // Otomatis pilih paket bahan kain harian dan varian olahraga yang cocok (hanya jika gender siswa sudah diketahui)
+      if (s.gender) {
+        const matched = findMatchingUniformSelection(s, catalogData);
+        if (matched.package) {
+          setPackageQty({ [matched.package.id]: 1 });
+        }
+        if (matched.olahraga) {
+          // Otomatis siapkan 1 stel olahraga (namun menunggu ukuran dipilih di UI)
+          setSatuanQty({ [matched.olahraga.id]: 1 });
+        }
       }
 
       // Pre-seleksi ukuran Khimar SD sesuai kelas siswa (ADR-0024):

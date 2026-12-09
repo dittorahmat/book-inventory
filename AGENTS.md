@@ -32,7 +32,7 @@ Aturan anti-kambuh domain (§0.1+) dimodularisasi ke `docs/rules/` (ditegakkan `
 ## 2. Stack, Shell & Bun Version
 
 - **Stack**: Bun (`bun@1.2.15` untuk lockfile/build Cloudflare; ubah lockfile via `npx -y bun@1.2.15 install`), Hono + TypeScript, Drizzle ORM (SQLite / Cloudflare D1), React + Vite, R2/S3.
-- **Shell (`pwsh`)**: tanpa `head`/`awk`/`wc`/`printf`/`cat`/`grep`/`tail`/`rm`; gunakan `rg` dengan path target eksplisit, `Select-String`, `Select-Object`/`Measure-Object`, `Remove-Item`. Chaining perintah di Windows wajib pakai `;` (dilarang `&&`).
+- **Shell (`pwsh`)**: tanpa `head`/`awk`/`wc`/`printf`/`cat`/`grep`/`tail`/`rm`; utamakan `Select-String` (atau `rg` jika terpasang), `Select-Object`/`Measure-Object`, `Remove-Item`. Jika `bun` belum ada di `PATH` sandbox, gunakan `& "$env:USERPROFILE\.bun\bin\bun.exe"`. Chaining perintah di Windows wajib pakai `;` (dilarang `&&`).
 
 ---
 
@@ -82,4 +82,5 @@ Aturan anti-kambuh domain (§0.1+) dimodularisasi ke `docs/rules/` (ditegakkan `
 ## 8. E2E Regression Guardrails
 
 - **Uniform order list & review**: `listUniformOrders` wajib memilih `receivedAt` agar status `Diterima` ter-render; `fetchUniformOrderPayments` wajib membaca `payments` & `pendingCount` dari top-level response `GET /api/uniforms/orders/:id`.
+- **Uniform gender & public tabs**: `useUniformOrder` wajib mengosongkan `visibleVariants`/`visiblePackages` saat `gender` belum dipilih; `PortalTabs` wajib `lg:flex-nowrap whitespace-nowrap` agar 4 tab tetap satu baris di desktop.
 - **Auth routing**: `App.tsx` wajib mengganti `/login` menjadi `/admin` saat `session` aktif.
