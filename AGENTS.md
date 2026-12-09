@@ -59,6 +59,7 @@ Aturan anti-kambuh domain (§0.1+) dimodularisasi ke `docs/rules/` (ditegakkan `
 2. Eksekusi SQL remote D1 wajib via Bun (`bun run db:d1:exec`, `bun run db:d1:batch`, `bun run wrangler ...`), dilarang `npx wrangler` (crash Node v26 GC di Windows). Chunking `INSERT` maks. 10 baris (`check:d1-writes`), baca `inArray` pakai `selectInChunks`, dan filter wajib di `WHERE` SQL.
 3. **Worktree Windows**: gunakan `bun run worktree:add <branch> <dir>`, `bun run wt <dir> <cmd>`, dan `bun run worktree:remove <dir>`. Skill `implement-spec` wajib memakai worktree (`book1`/`book2`/`book3`), dan dilarang cleanup sebelum PR direview + CI hijau + izin merge.
 4. Referensi sekolah memakai `SCHOOL_IDS` (`src/server/lib/school-constants.ts`); fixture uji memakai `test-fixtures.ts` / `test/fixtures.ts`.
+5. **Deploy multi-akun Cloudflare**: `wrangler.toml` sengaja tidak meng-hardcode `account_id`. Set `CLOUDFLARE_ACCOUNT_ID` sebelum `wrangler deploy`: `f09a2eb64166455bfb082af32c2ab00c` (`ditto.asnar@gmail.com`) atau `a28347a5fd37568ed80d28e9d1dbdecf` (`debroskuy@gmail.com`).
 
 ---
 
