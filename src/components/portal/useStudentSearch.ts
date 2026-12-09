@@ -68,6 +68,10 @@ export function useStudentSearch<T extends StudentSearchResult = StudentSearchRe
       onError("Ketik NIS atau Nama siswa terlebih dahulu.");
       return;
     }
+    if (trimmed.length < 2) {
+      onError("Ketik minimal 2 karakter untuk pencarian siswa.");
+      return;
+    }
     setIsSearching(true);
     onError(null);
     setSearchResults([]);

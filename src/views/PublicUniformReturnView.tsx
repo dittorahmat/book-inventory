@@ -62,8 +62,15 @@ export function PublicUniformReturnView() {
             <span className="text-[#65676B]"> · Kelas {ret.student.gradeLevel} · {ret.student.schoolName}</span>
           </div>
           {ret.orders.length === 0 && !ret.loadingOrders && (
-            <div className="bg-white rounded-2xl border border-[#E4E6EB] p-6 text-center text-xs text-[#65676B]">
-              Belum ada order seragam untuk murid ini.
+            <div className="bg-white rounded-2xl border border-[#E4E6EB] p-6 text-center space-y-3">
+              <p className="text-xs text-[#65676B]">Belum ada order seragam untuk murid ini.</p>
+              <button
+                type="button"
+                onClick={ret.backToSearch}
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#F0F2F5] text-[#050505] hover:bg-[#E4E6EB] active:scale-[0.98] transition-all"
+              >
+                Ganti Murid
+              </button>
             </div>
           )}
           {ret.orders.length > 0 && (

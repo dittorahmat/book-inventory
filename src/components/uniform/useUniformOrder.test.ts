@@ -224,6 +224,24 @@ describe("useUniformOrder hook API interaction", () => {
     expect(result.current.sizeFor["uv-khimar-sd-1"]).toBe("1");
     expect(result.current.satuanQty["uv-khimar-sd-1::1"]).toBe(1);
 
+    // Murid laki-laki (Ikhwan) pada hook baru -> Khimar SD tidak boleh ikut pre-selected
+    const { result: ikhwanResult } = renderHook(() => useUniformOrder());
+    await act(async () => {
+      await ikhwanResult.current.selectStudent({
+        id: "std-ikhwan-1",
+        nis: "2024101011",
+        name: "Ahmad 1",
+        gender: "male",
+        gradeLevel: "1",
+        academicYear: "2026/2027",
+        status: "active",
+        schoolId: "school-alw-1",
+        schoolName: "Al Wildan 1",
+        canOrder: true,
+      } as unknown as UniformStudent);
+    });
+    expect(ikhwanResult.current.satuanQty["uv-khimar-sd-1::1"]).toBeUndefined();
+
     // Ganti ke murid SD kelas 4 -> Size 4
     await act(async () => {
       await result.current.selectStudent({
