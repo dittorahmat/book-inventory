@@ -30,7 +30,8 @@ export function DashboardView({ activeSchool, isCentralAdmin, onNavigateTab }: D
   const [drillId, setDrillId] = useState<string | null>(null);
   const schoolId = isCentralAdmin ? drillId : activeSchool?.id ?? null;
   const attemptedMode = !isCentralAdmin || drillId ? "detail" : "comparison";
-  const { data, isLoading, error, retry } = useDashboard(schoolId);
+  const shouldFetchSummary = !(isCentralAdmin && !drillId) && Boolean(schoolId);
+  const { data, isLoading, error, retry } = useDashboard(schoolId, shouldFetchSummary);
 
   // Jika akun adalah central_admin dan belum memilih cabang tertentu, tampilkan Presdir Executive Dashboard
   if (isCentralAdmin && !drillId) {

@@ -526,4 +526,13 @@ describe("Books alias + supplier M2M (#143)", () => {
       await db.delete(bookPackages).where(inArray(bookPackages.id, [pkgId1, pkgId2]));
     }
   });
+
+  it("allows school_admin to read book catalog via GET /", async () => {
+    mockActor("school_admin", "school-alwildan-1");
+    const res = await booksRouter.request("/", { method: "GET" });
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.success).toBe(true);
+    expect(Array.isArray(json.data)).toBe(true);
+  });
 });

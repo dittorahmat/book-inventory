@@ -220,6 +220,7 @@ export function InternalProcurementView({
       {/* Panel Ringkasan Stok Paket Cabang (Read-Only) */}
       {!isLogistics && (
         <BranchPackageStockCard
+          key={incomingShipments.map((s) => s.status).join(",")}
           school={activeSchool}
         />
       )}

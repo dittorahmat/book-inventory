@@ -32,7 +32,7 @@ Aturan anti-kambuh domain (§0.1+) dimodularisasi ke `docs/rules/` (ditegakkan `
 ## 2. Stack, Shell & Bun Version
 
 - **Stack**: Bun (`bun@1.2.15` untuk lockfile/build Cloudflare; ubah lockfile via `npx -y bun@1.2.15 install`), Hono + TypeScript, Drizzle ORM (SQLite / Cloudflare D1), React + Vite, R2/S3.
-- **Shell (`pwsh`)**: tanpa `head`/`awk`/`wc`/`printf`/`cat`/`grep`/`tail`/`rm`; utamakan `Select-String` (atau `rg` jika terpasang), `Select-Object`/`Measure-Object`, `Remove-Item`. Jika `bun` belum ada di `PATH` sandbox, gunakan `& "$env:USERPROFILE\.bun\bin\bun.exe"`. Chaining perintah di Windows wajib pakai `;` (dilarang `&&`).
+- **Shell (`pwsh`)**: tanpa `head`/`awk`/`wc`/`printf`/`cat`/`grep`/`tail`/`rm`/`rg`; langsung gunakan `Select-String`, `Select-Object`/`Measure-Object`, `Remove-Item`. Jika `bun` belum ada di `PATH` sandbox, gunakan `& "$env:USERPROFILE\.bun\bin\bun.exe"`. Chaining perintah di Windows wajib pakai `;` (dilarang `&&`).
 
 ---
 
@@ -67,7 +67,7 @@ Aturan anti-kambuh domain (§0.1+) dimodularisasi ke `docs/rules/` (ditegakkan `
 
 - **File-size gate**: maks. **400 baris** untuk `src/**/*.ts(x)` (`check:file-size`).
 - **Single-writer & Smell**: dilarang wrapper sekali pakai, helper duplikat (`check:canonical-helpers`, `check:single-writer`), kode mati (`check:dead`), hardcoded path (`check:no-hardcoded-paths`), `any`, atau silent-catch (`check:no-silent-catch`).
-- **Edit anchor**: `oldString` minimal 3 baris dengan pengenal unik; dilarang jangkar satu baris generik.
+- **Edit anchor**: `oldString` minimal 3 baris dengan pengenal unik; dilarang jangkar satu baris generik. Pastikan nama variabel/properti hasil destructuring hook sudah dibaca sebelum mengedit JSX.
 
 ---
 
@@ -89,3 +89,7 @@ Aturan anti-kambuh domain (§0.1+) dimodularisasi ke `docs/rules/` (ditegakkan `
 - **Student search min-length**: `useStudentSearch` wajib memvalidasi `query.trim().length >= 2` di klien sebelum memanggil API pencarian.
 - **Uniform return empty state**: `PublicUniformReturnView` wajib menyediakan tombol `Ganti Murid` saat `orders.length === 0`.
 - **Book return withdrawal toggle**: `BookReturnFormStep` wajib mereset `fieldErrors` saat toggle `Siswa Mengundurkan Diri?` berubah.
+- **Books read access & dashboard fetch**: `GET /api/books` wajib memakai `requireAuthenticatedActor` (bukan `resolveLogisticsActor`) agar semua peran staf dapat membaca katalog; `DashboardView` wajib menonaktifkan `useDashboard` saat `isCentralAdmin && !drillId` atau `schoolId` belum tersedia.
+- **Uniform shipment mobile padding**: `UniformShipmentSection` wajib memiliki `pb-24 md:pb-0` agar tombol aksi kartu terakhir tidak tertutup bottom navigation bar di layar sempit.
+- **Branch package stock auto-refresh**: `InternalProcurementView` wajib me-remount `BranchPackageStockCard` saat status `shipments` berubah (via `key`) agar stok paket cabang langsung ter-refresh setelah penerimaan barang.
+- **Sign-out school reset**: `App.tsx` wajib mereset `setSelectedSchool(null)` saat `handleSignOut` agar `schoolId` sesi sebelumnya tidak memicu request 403 saat switch akun tanpa reload.

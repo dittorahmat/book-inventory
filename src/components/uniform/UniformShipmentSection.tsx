@@ -225,7 +225,7 @@ export function UniformShipmentSection({ schools, lockedSchoolId }: Props) {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24 md:pb-0">
       {/* Integrated Single Toolbar */}
       <UniformShipmentToolbar
         schools={schools}

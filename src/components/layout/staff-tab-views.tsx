@@ -34,15 +34,16 @@ export interface StaffShellContext {
  * tampilannya tidak bisa lagi menyimpang tanpa suara.
  */
 export const STAFF_TAB_RENDERERS: Record<ActiveTab, (context: StaffShellContext) => ReactNode> = {
-  dashboard: (context) => (
-    <Suspense fallback={<DashboardLoadingFallback />}>
-      <DashboardView
-        activeSchool={context.activeSchool}
-        isCentralAdmin={context.isCentralAdmin}
-        onNavigateTab={context.onNavigateTab}
-      />
-    </Suspense>
-  ),
+  dashboard: (context) =>
+    context.isCentralAdmin || context.userRole === "warehouse_admin" ? (
+      <Suspense fallback={<DashboardLoadingFallback />}>
+        <DashboardView
+          activeSchool={context.activeSchool}
+          isCentralAdmin={context.isCentralAdmin}
+          onNavigateTab={context.onNavigateTab}
+        />
+      </Suspense>
+    ) : null,
   book_warehouse: (context) => <BookWarehouseView context={context} />,
   catalog: (context) => <BookWarehouseView context={context} defaultSection="catalog" />,
   packages: (context) => <BookWarehouseView context={context} defaultSection="packages" />,
