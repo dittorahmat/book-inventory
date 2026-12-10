@@ -18,6 +18,7 @@ import { MetaWhatsAppSender, type SendWhatsAppResult } from "../services/whatsap
 import { needsWprForStudent } from "../services/pricing";
 import { registerPublicStudent } from "../services/student-lifecycle";
 import { confirmBookPayment, lookupBookByToken } from "../services/order-invoice";
+import { BOOK_RETURN_MIN_QUERY } from "../../lib/book-return";
 import { WPR_BOOK_ID, WPR_TITLE, wprFeeForEligibility } from "../../lib/wpr";
 import { effectiveSellPrice, resolvePublicBookTitle } from "../../lib/book-pricing";
 import { formatRupiah } from "../../lib/transfer-pricing";
@@ -334,8 +335,11 @@ publicOrdersRouter.post("/confirm/:token", zValidator("json", confirmPaymentSche
 // di scripts/explain-plan.ts agar gate check:plans tetap mengunci buktinya.
 publicOrdersRouter.get("/lookup-order", async (c) => {
   const query = c.req.query("query")?.trim();
-  if (!query || query.length < 3) {
-    return c.json({ success: false, message: "Masukkan minimal 3 karakter No. Pesanan atau NIS" }, 400);
+  if (!query || query.length < BOOK_RETURN_MIN_QUERY) {
+    return c.json(
+      { success: false, message: `Masukkan minimal ${BOOK_RETURN_MIN_QUERY} karakter No. Pesanan atau NIS` },
+      400,
+    );
   }
   const lookupSchoolId = c.req.query("schoolId")?.trim();
   if (!lookupSchoolId) {

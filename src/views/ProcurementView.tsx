@@ -135,7 +135,7 @@ export function ProcurementView({ activeSchool, userRole }: ProcurementViewProps
             PO Supplier & Stok Masuk
           </h1>
           <p className="text-xs text-[#65676B] max-w-2xl mt-0.5">
-            Kelola penerbit resmi, terbitkan Purchase Order (PO) pengadaan buku, dan catat penerimaan fisik barang masuk (*inbound receiving*) langsung menjadi stok satuan siap pakai.
+            Kelola penerbit resmi, terbitkan Purchase Order (PO) pengadaan buku, dan catat penerimaan fisik barang masuk (inbound receiving) langsung menjadi stok satuan siap pakai.
           </p>
         </div>
 

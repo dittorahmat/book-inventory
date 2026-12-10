@@ -1383,6 +1383,13 @@ describe("Portal search partition (§11 anti full-scan)", () => {
     }
   });
 
+  it("accepts 2-character query and rejects 1-character query on /lookup-order", async () => {
+    const shortRes = await publicOrdersRouter.request("/lookup-order?query=a&schoolId=school-alw-1");
+    expect(shortRes.status).toBe(400);
+    const twoCharRes = await publicOrdersRouter.request("/lookup-order?query=ah&schoolId=school-alw-1");
+    expect(twoCharRes.status).toBe(200);
+  });
+
   it("partitions lookup-order by required schoolId", async () => {
     const stamp = Date.now();
     const schoolA = `school-pl-${stamp}`;
