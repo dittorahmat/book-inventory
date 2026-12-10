@@ -127,7 +127,7 @@ export function PackagesView({ activeSchool, schools = [], userRole }: PackagesV
               className="px-4 py-2 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-semibold text-xs transition-colors shadow-2xs flex items-center gap-1.5 active:scale-[0.98]"
             >
               <Plus className="w-4 h-4" />
-              <span>+ Buat Paket Baru</span>
+              <span>Buat Paket Baru</span>
             </button>
           </div>
         </div>

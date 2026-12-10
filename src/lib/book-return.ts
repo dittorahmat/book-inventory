@@ -3,7 +3,7 @@
  * hanya boleh hidup di sini: server memvalidasi jumlah karakter base64,
  * klien memvalidasi ukuran berkas — keduanya diturunkan dari satu byte limit.
  */
-export const BOOK_RETURN_MIN_QUERY = 3;
+export const BOOK_RETURN_MIN_QUERY = 2;
 export const BOOK_RETURN_MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 /** Base64 ≈ 4/3 ukuran biner, plus prefix `data:image/…;base64,`. */
 export const BOOK_RETURN_MAX_PHOTO_BASE64_CHARS =

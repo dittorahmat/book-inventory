@@ -3,7 +3,7 @@ import { Search, RotateCcw, Info } from "lucide-react";
 import { SearchableSingleSelect } from "../ui/SearchableSingleSelect";
 import { FormFieldFeedback, FormSummaryAlert } from "../ui/FormFieldFeedback";
 import { validateRequiredSelect, validateRequiredText } from "../../lib/form-validation";
-import { bookReturnStatus } from "../../lib/book-return";
+import { BOOK_RETURN_MIN_QUERY, bookReturnStatus } from "../../lib/book-return";
 import type { PortalOrderLookup, SchoolOption } from "../../lib/portal-types";
 
 interface BookReturnSearchStepProps {
@@ -44,7 +44,7 @@ export function BookReturnSearchStep({
     const schoolCheck = validateRequiredSelect(schoolId, "Cabang / Sekolah");
     if (!schoolCheck.valid) errors.schoolId = schoolCheck.message;
 
-    const queryCheck = validateRequiredText(query, "NIS, Nama Siswa, atau No. Pesanan", 3);
+    const queryCheck = validateRequiredText(query, "NIS, Nama Siswa, atau No. Pesanan", BOOK_RETURN_MIN_QUERY);
     if (!queryCheck.valid) errors.query = queryCheck.message;
 
     setFieldErrors(errors);

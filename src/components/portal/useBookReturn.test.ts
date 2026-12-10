@@ -1,6 +1,7 @@
 import "../../test-dom";
 import { afterEach, describe, expect, it } from "bun:test";
 import type { BookPackageOption } from "../../lib/portal-types";
+import { BOOK_RETURN_MIN_QUERY } from "../../lib/book-return";
 import { useBookReturn } from "./useBookReturn";
 
 const { renderHook, act, cleanup } = await import("@testing-library/react");
@@ -15,6 +16,36 @@ afterEach(() => {
 });
 
 describe("useBookReturn hook API interaction", () => {
+  it("rejects 1-character query without calling API and allows 2-character query", async () => {
+    let fetchCalls = 0;
+    globalThis.fetch = (async () => {
+      fetchCalls += 1;
+      return new Response(JSON.stringify({ success: true, data: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }) as unknown as typeof fetch;
+
+    const { result } = renderHook(() => useBookReturn(dummyPackages));
+    act(() => {
+      result.current.setSchoolId("school-alw-1");
+      result.current.setQuery("a");
+    });
+    await act(async () => {
+      await result.current.handleSearch({ preventDefault: () => {} } as React.FormEvent);
+    });
+    expect(fetchCalls).toBe(0);
+    expect(result.current.error).toContain(String(BOOK_RETURN_MIN_QUERY));
+
+    act(() => {
+      result.current.setQuery("ah");
+    });
+    await act(async () => {
+      await result.current.handleSearch({ preventDefault: () => {} } as React.FormEvent);
+    });
+    expect(fetchCalls).toBe(1);
+  });
+
   it("forwards query and schoolId as an object to lookupReturnableOrders", async () => {
     let capturedUrl = "";
 
