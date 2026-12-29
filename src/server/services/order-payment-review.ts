@@ -1,7 +1,7 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { AppDatabase } from "../../db";
-import { paymentAllocations, paymentReceipts, schools, studentBookOrders, students, uniformOrders } from "../../db/schema";
+import { paymentAllocations, paymentReceipts, schools, studentBookOrders, students, uniformOrders, PAYMENT_ACCOUNT_TYPES, type PaymentAccountType } from "../../db/schema";
 import {
   d1WriteErrorStatus,
   newWriteId,
@@ -46,6 +46,7 @@ export const cashierPaymentSchema = z
     allocationAmount: z.number().int().min(1).optional(),
     bookAllocationAmount: z.number().int().min(1).optional(),
     bankName: z.string().optional(),
+    destinationAccount: z.enum(PAYMENT_ACCOUNT_TYPES).optional().nullable(),
     referenceNumber: z.string().optional(),
     verifiedByUserId: z.string().optional(),
     transferDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal transfer YYYY-MM-DD"),
@@ -278,6 +279,7 @@ export interface CashierPaymentInput {
   allocationAmount?: number;
   bookAllocationAmount?: number;
   bankName?: string;
+  destinationAccount?: PaymentAccountType | null;
   referenceNumber?: string;
   verifiedByUserId?: string | null;
   transferDate?: string;
@@ -315,6 +317,7 @@ export const recordCashierPayment = async (
       amount: input.transferAmount,
       allocations: [{ orderId, kind, amount: effectiveAllocation, billAmount: due }],
       bankName: input.bankName,
+      destinationAccount: input.destinationAccount ?? null,
       referenceNumber: input.referenceNumber,
       verifiedByUserId: input.verifiedByUserId ?? null,
       autoVerify: true,

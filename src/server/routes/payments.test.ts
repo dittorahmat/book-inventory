@@ -81,6 +81,7 @@ describe("Payments & Cashier Verification API", () => {
 
     const pay1 = await postJson(`/orders/${orderId}/pay`, {
       transferAmount: 3000000, bookAllocationAmount: 400000, bankName: "Mandiri", referenceNumber: "REF-MND-001",
+      destinationAccount: "rekening_pembangunan",
       transferDate: "2026-10-15",
     });
     expect(pay1.status).toBe(200);
@@ -91,6 +92,7 @@ describe("Payments & Cashier Verification API", () => {
 
     const [rcp1] = await db.select().from(paymentReceipts).where(eq(paymentReceipts.referenceNumber, "REF-MND-001"));
     expect(rcp1?.receivedAt).toBe("2026-10-15T00:00:00.000Z");
+    expect(rcp1?.destinationAccount).toBe("rekening_pembangunan");
 
     const payNoDate = await postJson(`/orders/${orderId}/pay`, {
       transferAmount: 600000, bookAllocationAmount: 600000, bankName: "Mandiri", referenceNumber: "REF-MND-002",
