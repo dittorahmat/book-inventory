@@ -8,53 +8,13 @@ import {
   students,
 } from "../../../db/schema";
 import { selectInChunks } from "../../lib/d1-write";
+import { dueOf } from "../../../lib/order-money";
+import type {
+  BookDashboardBucket,
+  BookDashboardRow,
+  BookDashboardSummaryData,
+} from "../../../lib/dashboard-types";
 import type { AccessActor } from "../access-scope";
-
-export interface BookDashboardBucket {
-  qty: number;
-  nominal: number;
-}
-
-export interface BookDashboardRow {
-  key: string;
-  gradeLevel: string;
-  program: string;
-  stream: string | null;
-  confirmedStudents: number;
-  existingStudents: number;
-  billAmount: number;
-  paymentAmount: number;
-  remainingAmount: number;
-  newStudent: BookDashboardBucket;
-  continuingStudent: BookDashboardBucket;
-  satuan: BookDashboardBucket;
-  virtualAccount: BookDashboardBucket;
-  developmentAccount: BookDashboardBucket;
-  spk: BookDashboardBucket;
-  paymentStatus: {
-    paid: BookDashboardBucket;
-    underpaid: BookDashboardBucket;
-    partial: BookDashboardBucket;
-    unpaid: BookDashboardBucket;
-    spkDiscount: BookDashboardBucket;
-  };
-  pickupStatus: {
-    pickedUp: number;
-    notPickedUp: number;
-    notOrdering: number;
-    cancelled: number;
-  };
-  refund: BookDashboardBucket;
-}
-
-export interface BookDashboardSummaryData {
-  schoolId: string | null;
-  schoolName: string;
-  academicYear: string;
-  availableAcademicYears: string[];
-  total: BookDashboardRow;
-  rows: BookDashboardRow[];
-}
 
 export class BookDashboardHttpError extends Error {
   status: number;
@@ -123,11 +83,13 @@ export async function getBookDashboardSummary(
 ): Promise<BookDashboardSummaryData> {
   const { actor } = params;
   const isCentral = actor.role === "central_admin";
-  const resolvedSchoolId = isCentral ? params.schoolId ?? null : actor.schoolId;
-
-  if (!isCentral && !resolvedSchoolId) {
+  if (!isCentral && !actor.schoolId) {
     throw new BookDashboardHttpError(403, "Akun ini belum terhubung ke sekolah cabang.");
   }
+  if (!isCentral && params.schoolId && params.schoolId !== actor.schoolId) {
+    throw new BookDashboardHttpError(403, "Akses lintas cabang ditolak.");
+  }
+  const resolvedSchoolId = isCentral ? params.schoolId ?? null : actor.schoolId;
 
   let schoolName = "Semua Cabang";
   if (resolvedSchoolId) {
@@ -141,7 +103,18 @@ export async function getBookDashboardSummary(
     schoolName = school.name;
   }
 
-  const allStudents = await database
+  const yearRows = await database
+    .selectDistinct({ academicYear: students.academicYear })
+    .from(students)
+    .where(resolvedSchoolId ? eq(students.schoolId, resolvedSchoolId) : undefined);
+
+  const availableAcademicYears = yearRows
+    .map((r) => r.academicYear)
+    .filter((y): y is string => Boolean(y))
+    .sort((a, b) => b.localeCompare(a));
+  const activeAcademicYear = params.academicYear ?? availableAcademicYears[0] ?? "2026/2027";
+
+  const scopedStudents = await database
     .select({
       id: students.id,
       schoolId: students.schoolId,
@@ -154,16 +127,11 @@ export async function getBookDashboardSummary(
       isScholarship: students.isScholarship,
     })
     .from(students)
-    .where(resolvedSchoolId ? eq(students.schoolId, resolvedSchoolId) : undefined);
-
-  const yearsSet = new Set<string>();
-  for (const s of allStudents) {
-    if (s.academicYear) yearsSet.add(s.academicYear);
-  }
-  const availableAcademicYears = [...yearsSet].sort((a, b) => b.localeCompare(a));
-  const activeAcademicYear = params.academicYear ?? availableAcademicYears[0] ?? "2026/2027";
-
-  const scopedStudents = allStudents.filter((s) => s.academicYear === activeAcademicYear);
+    .where(
+      resolvedSchoolId
+        ? and(eq(students.schoolId, resolvedSchoolId), eq(students.academicYear, activeAcademicYear))
+        : eq(students.academicYear, activeAcademicYear)
+    );
   const studentMap = new Map(scopedStudents.map((s) => [s.id, s]));
   const studentIds = scopedStudents.map((s) => s.id);
 
@@ -249,7 +217,7 @@ export async function getBookDashboardSummary(
     }
 
     studentsWithActiveOrder.add(order.studentId);
-    const due = order.totalAmount + (order.shippingCost ?? 0);
+    const due = dueOf(order);
     const remaining = Math.max(0, due - order.paidAmount);
     row.billAmount += due;
     row.paymentAmount += order.paidAmount;

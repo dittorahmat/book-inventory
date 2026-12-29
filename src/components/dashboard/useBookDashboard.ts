@@ -1,52 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { getJson } from "../../lib/api";
+import type { BookDashboardSummaryData } from "../../lib/dashboard-types";
 export { formatRupiah } from "../../lib/transfer-pricing";
-
-export interface BookDashboardBucket {
-  qty: number;
-  nominal: number;
-}
-
-export interface BookDashboardRow {
-  key: string;
-  gradeLevel: string;
-  program: string;
-  stream: string | null;
-  confirmedStudents: number;
-  existingStudents: number;
-  billAmount: number;
-  paymentAmount: number;
-  remainingAmount: number;
-  newStudent: BookDashboardBucket;
-  continuingStudent: BookDashboardBucket;
-  satuan: BookDashboardBucket;
-  virtualAccount: BookDashboardBucket;
-  developmentAccount: BookDashboardBucket;
-  spk: BookDashboardBucket;
-  paymentStatus: {
-    paid: BookDashboardBucket;
-    underpaid: BookDashboardBucket;
-    partial: BookDashboardBucket;
-    unpaid: BookDashboardBucket;
-    spkDiscount: BookDashboardBucket;
-  };
-  pickupStatus: {
-    pickedUp: number;
-    notPickedUp: number;
-    notOrdering: number;
-    cancelled: number;
-  };
-  refund: BookDashboardBucket;
-}
-
-export interface BookDashboardSummaryData {
-  schoolId: string | null;
-  schoolName: string;
-  academicYear: string;
-  availableAcademicYears: string[];
-  total: BookDashboardRow;
-  rows: BookDashboardRow[];
-}
+export type { BookDashboardBucket, BookDashboardRow, BookDashboardSummaryData } from "../../lib/dashboard-types";
 
 export const formatQty = (qty: number): string => new Intl.NumberFormat("id-ID").format(qty);
 
