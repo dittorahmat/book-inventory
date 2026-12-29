@@ -8,6 +8,9 @@ export type CurriculumType = (typeof CURRICULUM_TYPES)[number];
 export const INTAKE_TYPES = ["baru", "kenaikan"] as const;
 export type IntakeType = (typeof INTAKE_TYPES)[number];
 
+export const PAYMENT_ACCOUNT_TYPES = ["virtual_account", "rekening_pembangunan"] as const;
+export type PaymentAccountType = (typeof PAYMENT_ACCOUNT_TYPES)[number];
+
 export const STREAMS = ["IPA", "IPS"] as const;
 export type StreamType = (typeof STREAMS)[number];
 
@@ -879,6 +882,7 @@ export const paymentReceipts = sqliteTable("payment_receipts", {
   // Hanya baris "in" yang boleh menambah paidAmount order.
   direction: text("direction", { enum: ["in", "out"] }).notNull().default("in"),
   bankName: text("bank_name").notNull(),
+  destinationAccount: text("destination_account", { enum: PAYMENT_ACCOUNT_TYPES }),
   referenceNumber: text("reference_number"),
   proofUrl: text("proof_url"),
   receivedAt: text("received_at").notNull(),

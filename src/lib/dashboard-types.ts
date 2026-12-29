@@ -110,12 +110,6 @@ export interface DashboardSummaryPayload {
   total: DashboardTotal;
 }
 
-export interface DashboardSummaryResponse {
-  success: boolean;
-  data?: DashboardSummaryPayload;
-  message?: string;
-}
-
 // ==========================================
 // Executive / Presdir Dashboard Types
 // ==========================================
@@ -228,11 +222,5 @@ export interface ExecutiveDashboardSummary {
     stock: ExecutiveBranchStockBreakdown[];
     po: ExecutiveBranchPoBreakdown[];
   };
-}
-
-export interface ExecutiveDashboardResponse {
-  success: boolean;
-  data?: ExecutiveDashboardSummary;
-  message?: string;
 }
 
