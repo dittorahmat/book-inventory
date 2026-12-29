@@ -496,4 +496,34 @@ describe("Executive Dashboard Summary API", () => {
     expect(body.data.mode).toBe("comparison");
     expect(body.data.total).toBeDefined();
   });
+
+  it("returns 2-tab book dashboard summary with dynamic grade rows and total", async () => {
+    try {
+      await cleanup();
+      await seed();
+      const res = await dashboardRouter.request(`/book-summary?schoolId=${SCH}&academicYear=2026/2027`, {
+        method: "GET",
+      });
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.success).toBe(true);
+      expect(body.data.academicYear).toBe("2026/2027");
+      expect(body.data.total.confirmedStudents).toBe(2);
+      expect(body.data.total.existingStudents).toBe(2);
+      expect(body.data.total.billAmount).toBe(350000);
+      expect(body.data.total.paymentAmount).toBe(140000);
+      expect(body.data.total.remainingAmount).toBe(-210000);
+      expect(body.data.total.pickupStatus.notPickedUp).toBe(4);
+      expect(body.data.rows.length).toBeGreaterThan(0);
+
+      mockActor("branch_admin", SCH);
+      const forbiddenRes = await dashboardRouter.request(`/book-summary?schoolId=${UUID_SCH}`, {
+        method: "GET",
+      });
+      expect(forbiddenRes.status).toBe(403);
+    } finally {
+      restoreActor();
+      await cleanup();
+    }
+  });
 });

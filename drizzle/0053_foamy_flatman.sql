@@ -1,0 +1,1 @@
+ALTER TABLE `payment_receipts` ADD `destination_account` text;

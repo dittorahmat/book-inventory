@@ -110,12 +110,6 @@ export interface DashboardSummaryPayload {
   total: DashboardTotal;
 }
 
-export interface DashboardSummaryResponse {
-  success: boolean;
-  data?: DashboardSummaryPayload;
-  message?: string;
-}
-
 // ==========================================
 // Executive / Presdir Dashboard Types
 // ==========================================
@@ -230,9 +224,49 @@ export interface ExecutiveDashboardSummary {
   };
 }
 
-export interface ExecutiveDashboardResponse {
-  success: boolean;
-  data?: ExecutiveDashboardSummary;
-  message?: string;
+export interface BookDashboardBucket {
+  qty: number;
+  nominal: number;
+}
+
+export interface BookDashboardRow {
+  key: string;
+  gradeLevel: string;
+  program: string;
+  stream: string | null;
+  confirmedStudents: number;
+  existingStudents: number;
+  billAmount: number;
+  paymentAmount: number;
+  remainingAmount: number;
+  newStudent: BookDashboardBucket;
+  continuingStudent: BookDashboardBucket;
+  satuan: BookDashboardBucket;
+  virtualAccount: BookDashboardBucket;
+  developmentAccount: BookDashboardBucket;
+  spk: BookDashboardBucket;
+  paymentStatus: {
+    paid: BookDashboardBucket;
+    underpaid: BookDashboardBucket;
+    partial: BookDashboardBucket;
+    unpaid: BookDashboardBucket;
+    spkDiscount: BookDashboardBucket;
+  };
+  pickupStatus: {
+    pickedUp: number;
+    notPickedUp: number;
+    notOrdering: number;
+    cancelled: number;
+  };
+  refund: BookDashboardBucket;
+}
+
+export interface BookDashboardSummaryData {
+  schoolId: string | null;
+  schoolName: string;
+  academicYear: string;
+  availableAcademicYears: string[];
+  total: BookDashboardRow;
+  rows: BookDashboardRow[];
 }
 

@@ -1,6 +1,6 @@
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { AppDatabase } from "../../db";
-import { paymentAllocations, paymentReceipts, studentBookOrders, uniformOrders } from "../../db/schema";
+import { paymentAllocations, paymentReceipts, studentBookOrders, uniformOrders, type PaymentAccountType } from "../../db/schema";
 import { dueOf } from "../../lib/order-money";
 import { allocationViolation } from "../../lib/order-allocation";
 import { chunkRows } from "../lib/d1-write";
@@ -39,6 +39,7 @@ export interface ReceiptInput {
   /** Arah uang. Default "in" (pembayaran murid); refund wajib "out". */
   direction?: "in" | "out";
   bankName?: string | null;
+  destinationAccount?: PaymentAccountType | null;
   referenceNumber?: string | null;
   proofUrl?: string | null;
   notes?: string | null;
@@ -219,6 +220,7 @@ export const buildReceiptDraft = (
         amount: input.amount,
         direction: input.direction ?? "in",
         bankName: input.bankName?.trim() || "Tanpa Bank",
+        destinationAccount: input.destinationAccount ?? null,
         referenceNumber: input.referenceNumber?.trim() || null,
         proofUrl: input.proofUrl ?? null,
         receivedAt: input.transferDate ? (input.transferDate.includes("T") ? input.transferDate : `${input.transferDate}T00:00:00.000Z`) : now,

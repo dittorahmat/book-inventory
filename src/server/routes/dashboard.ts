@@ -11,6 +11,10 @@ import {
   ExecutiveDashboardHttpError,
   getExecutiveDashboardSummary,
 } from "../services/reporting/executive-dashboard";
+import {
+  BookDashboardHttpError,
+  getBookDashboardSummary,
+} from "../services/reporting/book-dashboard";
 import { idSchema } from "../lib/validators";
 
 export const dashboardRouter = new Hono();
@@ -22,6 +26,25 @@ const summaryQuerySchema = z.object({
 const executiveQuerySchema = z.object({
   academicYear: z.string().optional(),
   compareAcademicYear: z.string().optional(),
+});
+
+const bookSummaryQuerySchema = z.object({
+  schoolId: idSchema.optional(),
+  academicYear: z.string().optional(),
+});
+
+dashboardRouter.get("/book-summary", zValidator("query", bookSummaryQuerySchema), async (c) => {
+  const { schoolId, academicYear } = c.req.valid("query");
+  try {
+    const actor = requireAuthenticatedActor(await resolveRequestActor(c));
+    const data = await getBookDashboardSummary(db, { actor, schoolId, academicYear });
+    return c.json({ success: true, data });
+  } catch (err) {
+    if (err instanceof BookDashboardHttpError) {
+      return c.json({ success: false, message: err.message }, err.status as 400 | 403 | 404);
+    }
+    throw err;
+  }
 });
 
 dashboardRouter.get("/executive/summary", zValidator("query", executiveQuerySchema), async (c) => {
