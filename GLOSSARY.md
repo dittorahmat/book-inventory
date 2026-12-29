@@ -228,8 +228,24 @@ Pengembalian dana + restorasi satu baris stok fisik (`RFD-*`) atas komplain buku
 _Avoid_: Retur dana manual, void pembayaran
 
 **Rakit Bundling**:
-Perakitan paket buku fisik dari stok satuan lepas sesuai BOM (`book_package_items`), hanya di gudang pusat; padanan istilah flowchart "SPK".
-_Avoid_: SPK, perakitan manual
+Perakitan paket buku fisik dari stok satuan lepas sesuai BOM (`book_package_items`), hanya di gudang pusat.
+_Avoid_: Perakitan manual, mencampuradukkan dengan SPK (Beasiswa/Diskon)
+
+**SPK (Beasiswa / Diskon SPK)**:
+Potongan harga, dispensasi, atau beasiswa resmi pada tagihan buku siswa yang mengurangi nilai tagihan bersih (`DISCOUNT SPK (-)`). Dicatat sebagai pengurang nominal di ringkasan dashboard (`QTY` dan `NOMINAL` negatif).
+_Avoid_: Menyamakan SPK dengan Rakit Bundling gudang, potongan tanpa catatan alasan/otorisasi
+
+**Kategori Penerima Buku**:
+Klasifikasi penerima pada ringkasan dan rekapan pembagian buku menjadi tiga kelompok: `Murid Baru` (siswa baru/pindahan), `Kenaikan` (siswa lanjutan naik kelas), dan `Satuan` (pembelian buku eceran non-paket).
+_Avoid_: Mencampuradukkan pembelian paket dan satuan dalam satu angka
+
+**Rekening Tujuan**:
+Klasifikasi akun bank penerima dana pembayaran buku siswa pada laporan dashboard: `Virtual Account` (`VA`) dan `Rekening Pembangunan`.
+_Avoid_: Rekening tidak terklasifikasi, menggabungkan VA dan Rekening Pembangunan tanpa penanda
+
+**Tidak Ambil Buku**:
+Kategori pada rekapan distribusi buku untuk siswa terkonfirmasi yang tidak atau belum memiliki pesanan buku aktif pada periode berjalan (bukan status mutasi order baru).
+_Avoid_: Status order fiktif, menghapus siswa dari total terkonfirmasi
 
 **Bongkar Paket**:
 Pengembalian paket rakitan yang tak terpakai menjadi stok satuan lepas (wajib alasan).

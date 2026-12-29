@@ -18,6 +18,7 @@ export function CashierPaymentModal({ order, onClose, onSuccess }: CashierPaymen
   const [transferAmount, setTransferAmount] = useState<number>(0);
   const [bookAllocation, setBookAllocation] = useState<number>(0);
   const [bankName, setBankName] = useState<string>("BCA");
+  const [destinationAccount, setDestinationAccount] = useState<"virtual_account" | "rekening_pembangunan">("virtual_account");
   const [refNo, setRefNo] = useState<string>("");
   const [transferDate, setTransferDate] = useState<string>(todayWIB());
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -67,6 +68,7 @@ export function CashierPaymentModal({ order, onClose, onSuccess }: CashierPaymen
           transferAmount,
           bookAllocationAmount: bookAllocation,
           bankName: bankName.trim(),
+          destinationAccount,
           referenceNumber: refNo.trim() || undefined,
           transferDate: transferDate || undefined,
         },
@@ -161,6 +163,24 @@ export function CashierPaymentModal({ order, onClose, onSuccess }: CashierPaymen
               }`}
             />
             <FormFieldFeedback error={attempted ? fieldErrors.bankName : undefined} />
+          </div>
+          <div>
+            <label htmlFor="destination-account" className="block font-semibold mb-1">
+              Rekening Tujuan <span className="text-rose-600">*</span>
+            </label>
+            <select
+              id="destination-account"
+              value={destinationAccount}
+              onChange={(e) =>
+                setDestinationAccount(
+                  e.target.value === "rekening_pembangunan" ? "rekening_pembangunan" : "virtual_account"
+                )
+              }
+              className="w-full px-3 py-2 border border-[#CED0D4] rounded-xl bg-white"
+            >
+              <option value="virtual_account">Virtual Account (VA)</option>
+              <option value="rekening_pembangunan">Rekening Pembangunan</option>
+            </select>
           </div>
           <div>
             <label className="block font-semibold mb-1">Nomor Referensi Transaksi</label>
